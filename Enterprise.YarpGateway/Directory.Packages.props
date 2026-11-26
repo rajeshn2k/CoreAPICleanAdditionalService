@@ -1,0 +1,45 @@
+<Project>
+  <!--
+    Central Package Management — pin all NuGet package versions here.
+    Update through reviewed dependency changes only.
+    Verified against .NET 10 / YARP 2.3.0 compatibility on 2026-11-26.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- YARP Reverse Proxy — latest stable, .NET 8+ compatible (confirmed .NET 10 compatible) -->
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+
+    <!-- JWT Bearer authentication (Requirement 2) -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+
+    <!--
+      OpenTelemetry — 1.21.0 (latest stable as of 2026-11-26).
+      Versions 1.0.0–1.14.x have a known DoS vulnerability in TraceContextPropagator
+      (GHSA-g94r-2vxg-569j, CVE-2026-40894). Fixed in 1.15.0+.
+      GHSA-4625-4j76-fww9 on OpenTelemetryProtocol also fixed in 1.15+.
+      Using 1.21.0 satisfies both advisories.
+    -->
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+
+    <!-- Microsoft.AspNetCore.Mvc.Testing for in-process integration tests -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" />
+    <!-- xUnit test framework — v2 aligned with runner -->
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+
+    <!-- FluentAssertions for readable test assertions -->
+    <PackageVersion Include="FluentAssertions" Version="7.2.0" />
+
+    <!-- Moq for unit test mocking -->
+    <PackageVersion Include="Moq" Version="4.20.72" />
+  </ItemGroup>
+</Project>

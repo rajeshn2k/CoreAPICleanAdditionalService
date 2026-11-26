@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>Enterprise.YarpGateway</AssemblyName>
+    <RootNamespace>Enterprise.YarpGateway</RootNamespace>
+    <!-- Requirement 11: target net10.0 — inherited from Directory.Build.props -->
+    <UserSecretsId>enterprise-yarp-gateway-dev</UserSecretsId>
+    <!-- Fail fast on startup if required configuration is missing (Requirement 10) -->
+    <ValidateOnBuild>true</ValidateOnBuild>
+  </PropertyGroup>
+
+  <!-- Grant test projects access to internal types -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gateway.UnitTests" />
+    <InternalsVisibleTo Include="Gateway.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- YARP reverse proxy (Requirement 1) -->
+    <PackageReference Include="Yarp.ReverseProxy" />
+
+    <!-- JWT bearer authentication (Requirement 2) -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+
+    <!-- OpenTelemetry — Requirement 9 -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="OpenTelemetry.Exporter.Console" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "gateway-session-environment-check",
+      "description": "Check that the .NET SDK and solution prerequisites are available at session start.",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "pwsh -NoProfile -File scripts/check-environment.ps1",
+        "timeout": 30
+      }
+    }
+  ]
+}

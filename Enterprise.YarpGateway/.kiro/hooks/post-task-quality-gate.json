@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "gateway-post-task-quality-gate",
+      "description": "Run formatting/build/tests after a Kiro spec task completes. The script safely skips test execution until a solution exists.",
+      "trigger": "PostTaskExecution",
+      "action": {
+        "type": "command",
+        "command": "pwsh -NoProfile -File scripts/quality-gate.ps1",
+        "timeout": 600
+      }
+    }
+  ]
+}
