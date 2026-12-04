@@ -1,0 +1,31 @@
+I want to use KIRO AI Development Tool and follow Specification-Driven Development (SDD) workflow similar to enterprise teams in order to create an enterprise standard ready .NET 10 API Gateway or Reverse Proxy like YARP (Yet Another Reverse Proxy).
+
+it should support rest endpoint which implements complete CRUD (HTTP GET, PUT, POST, DELETE) operation are
+
+http://localhost:6001/api/v1/books
+http://localhost:6002/api/v1/persons
+http://localhost:6003/api/v1/reviews
+
+it should implement features like 
+
+Authentication & Authorization: The gateway can validate JWT tokens or OAuth2/OIDC sessions at the edge, converting them into header claims (X-User-Id, X-User-Roles) before forwarding requests to backends that may not support modern identity protocols natively.
+
+Circuit Breaker, Timeout
+
+Rate limiting restricts the number of incoming HTTP requests a client (identified by IP address, API key, or JWT token) can make within a specified time window (e.g., 100 requests per minute).
+
+Never put domain business logic, database calls, or complex data transformations inside the gateway
+
+The gateway must forward standard RFC-compliant proxy headers:
+
+X-Forwarded-For: Contains the client's original IP address.
+
+X-Forwarded-Proto: Indicates whether the original request was HTTP or HTTPS.
+
+X-Forwarded-Host: Preserves the original host header requested by the client.
+
+Correlation ID should be created at the absolute edge of your system—the Reverse Proxy (YARP)—unless the trusted client already supplied one.
+
+Can you create all KIRO specification files such as Specs, Steering, Hooks of KIRO tool for production ready standard, that I should use in KIRO AI Dev tool to achieve this workflow
+
+Please kindly provide necessary steps and instruction that I can follow to create .NET CORE API Gateway or Reverse Proxy project in KIRO tool with the workflow files created.

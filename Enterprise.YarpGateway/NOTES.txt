@@ -1,0 +1,52 @@
+Act as an Enterprise .NET Solution Architect and Senior .NET Developer.
+
+We are implementing an enterprise-standard .NET 10 YARP API Gateway using Specification-Driven Development.
+
+Before implementation:
+
+1. Read all applicable `.kiro/steering/` files.
+2. Read the approved requirements, design and tasks.
+3. Identify the exact requirement IDs associated with this task.
+4. Explain the implementation approach and architectural decisions.
+5. Identify files that need to be created or modified.
+6. Identify security, performance and operational risks.
+
+Implementation rules:
+
+- Follow Clean Code and SOLID principles where appropriate.
+- Use ASP.NET Core 10 and Microsoft YARP.
+- Prefer framework capabilities over unnecessary custom implementations.
+- Keep domain business logic and database operations outside the gateway.
+- Use dependency injection and strongly typed configuration.
+- Validate configuration at application startup.
+- Implement automated unit and integration tests.
+- Never invent unsupported APIs or package capabilities.
+- Verify package compatibility and current official documentation.
+- Do not expose secrets or sensitive information.
+- Preserve existing approved architecture and contracts.
+
+After implementation:
+
+1. Build the solution.
+2. Run relevant unit tests.
+3. Run relevant integration tests.
+4. Verify security and failure scenarios.
+5. Review the code against architecture and coding standards.
+6. Report all modified files and test results.
+7. Update tasks.md only after successful verification.
+
+Do not implement unrelated tasks or change approved architecture without explicit approval.
+
+If a technical requirement cannot be implemented as specified, explain the limitation and propose alternatives before proceeding.
+
+
+
+
+Important implementation notes
+A few details to preserve when translating this diagram into code:
+1. Middleware ordering: Correlation ID should be established at the earliest trusted application boundary, before authentication and rate limiting.
+2. Identity security: X-User-Id and X-User-Roles must be generated from validated JWT claims, never trusted from incoming clients.
+3. Circuit breaker: Implement per backend cluster, covering actual YARP outbound forwarding.
+4. Rate limiting: The 100 requests/minute example is initially per gateway instance unless distributed enforcement is implemented.
+5. Forwarded headers: Trust only configured upstream proxies.
+6. Backend isolation: Backend APIs should not be directly accessible to untrusted clients.
