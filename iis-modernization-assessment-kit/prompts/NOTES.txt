@@ -1,0 +1,49 @@
+I would like to Analyze an IIS-hosted .NET Framework application before migrating to Modern .NET, and for that I would like do mining historical logs, sampling live runtime counters, so every modernization target has concrete numbers behind it.
+
+1. Gathering Historical Data from IIS & Windows
+
+IIS W3C Extended Log Files (W3SVC*): Usually located under C:\inetpub\logs\LogFiles\W3SVC<ID>. These plain-text or log-shipped records give you real request history: timestamps, HTTP methods, URIs, query strings, status codes (200, 401, 500, 503), time-taken (milliseconds), bytes sent/received, and client IPs.
+
+Windows Performance Monitor (perfmon.exe) & Data Collector Sets: Historical .blg logs or live counters show how the worker process (w3wp.exe) behaves under load. Watch for IIS application pool recycles, which reset in-process counters and often explain sudden latency spikes or dropped telemetry.   
+
+Windows Event Viewer (Application and System logs): Look for ASP.NET warnings/errors, unhandled exceptions, OutOfMemoryException events, and application pool crash/recycle notices.
+
+Existing Log Files & Incident Tickets: Inspect log4net or NLog rolling log directories and past P1/P2 incidents to see which endpoints time out, exhaust thread pools, or leak memory.
+
+
+2. Metrics & Measurements to Capture
+
+Group your baseline measurements into four buckets so you can compare the legacy IIS system directly against the migrated Modern .NET service under identical workloads.
+
+Category - Key Metrics / Counters - What to Look For
+
+Throughput & Concurrency
+
+Requests/sec (ASP.NET Applications\Requests/Sec), Current Connections (Web Service\Current Connections), Requests in Application Queue
+
+Queue buildup (Requests in Application Queue climbing) signals worker threads or downstream dependencies are saturated.
+
+Latency & Tail Behavior
+
+Average response time, P95, and P99 latency (from IIS time-taken or APM traces)
+
+Compare P99 against average; tail spikes often expose GC pauses, thread-pool starvation, or slow SQL queries.
+
+CPU & Memory Footprint
+
+Process CPU %, Working Set / Private Bytes, .NET CLR Memory\% Time in GC, Gen 0/1/2 & LOH heap sizes
+
+Climbing heap after GC cycles or high % Time in GC indicates memory pressure or leaks.
+
+Errors & Reliability
+
+HTTP 4xx/5xx rate, .NET CLR Exceptions\# of Exceptions Thrown, Errors Unhandled During Execution/sec, app pool recycle count
+
+High exception rates—even caught exceptions—add CPU and latency overhead
+
+
+My requirement is to use KIRO AI dev tool to run this analysis for that I need
+
+Kiro related speck file
+IIS mock data files 
+And Prompt to analyze this mock data files

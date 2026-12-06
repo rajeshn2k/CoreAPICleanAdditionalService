@@ -1,0 +1,52 @@
+[
+  {
+    "timestamp": "2026-11-24T10:17:42-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5074,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "A worker process serving application pool was recycled due to configured private memory limit (synthetic example)."
+  },
+  {
+    "timestamp": "2026-11-24T10:18:03-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5186,
+    "level": "Information",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "A worker process was created for application pool (synthetic example)."
+  },
+  {
+    "timestamp": "2026-11-25T02:00:11-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5074,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "Worker process recycled by scheduled configuration (synthetic example)."
+  },
+  {
+    "timestamp": "2026-11-25T14:12:09-05:00",
+    "log": "Application",
+    "provider": ".NET Runtime",
+    "event_id": 1026,
+    "level": "Error",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "Application: LegacyOrders.Web.exe. Exception: System.TimeoutException: downstream order database call exceeded configured timeout (synthetic example)."
+  },
+  {
+    "timestamp": "2026-11-25T14:13:20-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "Event code 3005: unhandled exception occurred during request execution (synthetic example)."
+  }
+]

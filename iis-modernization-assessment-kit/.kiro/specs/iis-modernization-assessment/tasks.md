@@ -1,0 +1,34 @@
+# Tasks: IIS modernization assessment
+
+- [ ] 1. Inspect workspace and inventory all input files.
+  - [ ] 1.1 Detect file formats and encodings.
+  - [ ] 1.2 Record file hashes, time coverage, row counts, and parse status.
+  - [ ] 1.3 Create a data-quality report before metric interpretation.
+- [ ] 2. Implement IIS W3C parser.
+  - [ ] 2.1 Parse `#Fields` dynamically.
+  - [ ] 2.2 Handle comments, missing fields, malformed rows, and multiple log segments.
+  - [ ] 2.3 Calculate request volume, rates, status rates, and latency percentiles.
+- [ ] 3. Implement PerfMon parser.
+  - [ ] 3.1 Parse timestamp, counter path, instance, PID, and value.
+  - [ ] 3.2 Segment samples across PID changes and recycle windows.
+  - [ ] 3.3 Calculate resource summaries and detect sustained anomalies.
+- [ ] 4. Parse event, application, and incident records.
+  - [ ] 4.1 Normalize timestamps and severities.
+  - [ ] 4.2 Identify recycles, crashes, runtime exceptions, and dependency errors.
+  - [ ] 4.3 Distinguish incident hypotheses from confirmed causes.
+- [ ] 5. Build time correlation.
+  - [ ] 5.1 Correlate latency/error buckets with counters and events.
+  - [ ] 5.2 Preserve source references and confidence rationale.
+- [ ] 6. Generate outputs.
+  - [ ] 6.1 Generate executive summary and detailed Markdown report.
+  - [ ] 6.2 Generate metrics-summary.csv and anomalies.csv.
+  - [ ] 6.3 Generate data-quality-report.md.
+- [ ] 7. Validate.
+  - [ ] 7.1 Add tests for percentiles, status rates, malformed rows, and missing timestamps.
+  - [ ] 7.2 Add tests for PID changes and counter resets.
+  - [ ] 7.3 Verify every finding has traceable evidence.
+  - [ ] 7.4 Verify no secrets, raw IPs, or raw query strings appear in outputs.
+- [ ] 8. Produce modernization comparison plan.
+  - [ ] 8.1 Define equivalent workload and warm-up rules.
+  - [ ] 8.2 Map legacy metrics to modern .NET equivalents.
+  - [ ] 8.3 Propose acceptance criteria with explicit assumptions and approval gaps.

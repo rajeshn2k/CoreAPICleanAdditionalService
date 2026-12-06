@@ -1,0 +1,8 @@
+2026-11-24 10:03:11.221 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=2840 correlationId=mock-corr-1001
+2026-11-24 10:04:02.771 -0500 ERROR OrderController - Request failed status=500 path=/api/orders correlationId=mock-corr-1002 exception=SqlException message="Execution Timeout Expired"
+2026-11-24 10:08:45.015 -0500 WARN  ReportService - Daily report generation durationMs=5120 correlationId=mock-corr-1003
+2026-11-24 10:17:43.100 -0500 WARN  Hosting - Application pool recycle observed; processId=4120
+2026-11-25 14:11:59.902 -0500 ERROR OrderRepository - Database command timeout durationMs=30000 correlationId=mock-corr-2001
+2026-11-25 14:12:09.122 -0500 ERROR OrderService - Order submission failed exception=TimeoutException correlationId=mock-corr-2002
+2026-11-25 14:13:20.442 -0500 ERROR GlobalExceptionHandler - Unhandled exception path=/api/orders correlationId=mock-corr-2003
+2026-11-25 14:20:01.000 -0500 INFO  Cache - Product cache refresh completed durationMs=184
