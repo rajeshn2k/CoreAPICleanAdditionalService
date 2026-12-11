@@ -1,8 +1,52 @@
-2026-11-24 10:03:11.221 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=2840 correlationId=mock-corr-1001
-2026-11-24 10:04:02.771 -0500 ERROR OrderController - Request failed status=500 path=/api/orders correlationId=mock-corr-1002 exception=SqlException message="Execution Timeout Expired"
-2026-11-24 10:08:45.015 -0500 WARN  ReportService - Daily report generation durationMs=5120 correlationId=mock-corr-1003
-2026-11-24 10:17:43.100 -0500 WARN  Hosting - Application pool recycle observed; processId=4120
-2026-11-25 14:11:59.902 -0500 ERROR OrderRepository - Database command timeout durationMs=30000 correlationId=mock-corr-2001
-2026-11-25 14:12:09.122 -0500 ERROR OrderService - Order submission failed exception=TimeoutException correlationId=mock-corr-2002
-2026-11-25 14:13:20.442 -0500 ERROR GlobalExceptionHandler - Unhandled exception path=/api/orders correlationId=mock-corr-2003
-2026-11-25 14:20:01.000 -0500 INFO  Cache - Product cache refresh completed durationMs=184
+2026-11-24 08:00:14.512 -0500 INFO  Hosting - Application started; processId=4120 appPool=LegacyOrdersPool clr=4.0.30319.0 iis=10.0 warmup=preload
+2026-11-24 08:00:15.098 -0500 INFO  SqlConnectionPool - Connection pool initialized; server=SQLPROD01 database=OrdersDB minPoolSize=5 maxPoolSize=100
+2026-11-24 08:00:15.203 -0500 INFO  Cache - Product cache warming started; estimatedItems=1200
+2026-11-24 08:00:17.841 -0500 INFO  Cache - Product cache warm-up completed durationMs=2638 itemsLoaded=1187
+2026-11-24 08:14:33.102 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1240 threshold=1000 correlationId=mock-corr-0101 orderId=[REDACTED]
+2026-11-24 08:47:19.774 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1095 threshold=1000 correlationId=mock-corr-0102 orderId=[REDACTED]
+2026-11-24 09:03:27.441 -0500 ERROR OrderRepository - Database connection failure exception=SqlException message="A network-related or instance-specific error occurred while establishing a connection to SQL Server" correlationId=mock-corr-0201 retryAttempt=1
+2026-11-24 09:03:28.890 -0500 WARN  OrderRepository - SQL connection retry succeeded after 1451ms correlationId=mock-corr-0201 retryAttempt=2
+2026-11-24 09:12:05.317 -0500 WARN  ReportService - Daily report generation slow durationMs=1842 threshold=1500 correlationId=mock-corr-0301
+2026-11-24 09:31:48.009 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1183 threshold=1000 correlationId=mock-corr-0401 orderId=[REDACTED]
+2026-11-24 09:55:22.117 -0500 WARN  SqlConnectionPool - Active connections approaching pool limit; active=87 max=100 poolUtilizationPct=87
+2026-11-24 10:00:03.887 -0500 ERROR OrderController - Request failed status=500 path=/api/orders method=GET exception=SqlException message="Execution Timeout Expired" durationMs=30009 correlationId=mock-corr-1001
+2026-11-24 10:00:04.112 -0500 WARN  SqlConnectionPool - Active connections at pool limit; active=100 max=100 poolUtilizationPct=100
+2026-11-24 10:01:14.558 -0500 ERROR OrderController - Request failed status=502 path=/api/orders method=GET exception=HttpRequestException message="Bad Gateway — upstream proxy returned 502" durationMs=312 correlationId=mock-corr-1002
+2026-11-24 10:02:33.004 -0500 ERROR OrderRepository - Database command timeout durationMs=30011 operation=SubmitOrder correlationId=mock-corr-1003
+2026-11-24 10:02:33.212 -0500 ERROR OrderService - Order submission failed exception=TimeoutException message="downstream order database call exceeded configured timeout" correlationId=mock-corr-1003
+2026-11-24 10:03:11.221 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=2840 threshold=1000 correlationId=mock-corr-1004 orderId=[REDACTED]
+2026-11-24 10:04:02.771 -0500 ERROR OrderController - Request failed status=500 path=/api/orders method=POST exception=SqlException message="Execution Timeout Expired" durationMs=29998 correlationId=mock-corr-1005
+2026-11-24 10:04:49.003 -0500 WARN  ThreadPool - Thread pool saturation detected; workerThreads=198 availableWorkerThreads=4 pendingWorkItems=74
+2026-11-24 10:05:01.555 -0500 ERROR OrderController - Request failed status=503 path=/api/orders method=POST exception=HttpException message="Service Unavailable — request queue limit exceeded" durationMs=4178 correlationId=mock-corr-1006
+2026-11-24 10:08:45.015 -0500 WARN  ReportService - Daily report generation slow durationMs=5120 threshold=1500 correlationId=mock-corr-1007
+2026-11-24 10:09:22.451 -0500 ERROR GlobalExceptionHandler - Unhandled exception path=/reports/daily method=GET exception=TimeoutException message="The operation has timed out" correlationId=mock-corr-1008
+2026-11-24 10:12:03.889 -0500 ERROR LoginController - Request failed status=503 path=/Account/Login method=POST exception=HttpException message="Service Unavailable" durationMs=83 correlationId=mock-corr-1009
+2026-11-24 10:16:14.223 -0500 WARN  Hosting - Application pool private bytes approaching recycle threshold; privateMB=1998 limitMB=2000
+2026-11-24 10:17:43.100 -0500 WARN  Hosting - Application pool recycle signal received; processId=4120 trigger=PrivateMemoryLimit privateMB=2053 limitMB=2000
+2026-11-24 10:18:05.302 -0500 INFO  Hosting - Application started; processId=6384 appPool=LegacyOrdersPool clr=4.0.30319.0 iis=10.0 warmup=preload
+2026-11-24 10:18:06.791 -0500 INFO  SqlConnectionPool - Connection pool initialized; server=SQLPROD01 database=OrdersDB minPoolSize=5 maxPoolSize=100
+2026-11-24 10:18:07.112 -0500 INFO  Cache - Product cache warming started; estimatedItems=1200
+2026-11-24 10:18:09.883 -0500 INFO  Cache - Product cache warm-up completed durationMs=2771 itemsLoaded=1187
+2026-11-24 11:04:17.338 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1312 threshold=1000 correlationId=mock-corr-2001 orderId=[REDACTED]
+2026-11-24 11:38:52.661 -0500 WARN  ReportService - Daily report generation slow durationMs=1693 threshold=1500 correlationId=mock-corr-2002
+2026-11-24 12:03:44.189 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1101 threshold=1000 correlationId=mock-corr-2003 orderId=[REDACTED]
+2026-11-24 13:17:09.402 -0500 WARN  SqlConnectionPool - Active connections approaching pool limit; active=83 max=100 poolUtilizationPct=83
+2026-11-24 14:21:58.773 -0500 WARN  ReportService - Large report payload detected; payloadBytes=12582912 path=/reports/daily correlationId=mock-corr-3001
+2026-11-24 14:22:09.004 -0500 ERROR GlobalExceptionHandler - Unhandled exception path=/reports/daily method=GET exception=OutOfMemoryException message="Array dimensions exceeded supported range" correlationId=mock-corr-3001 processId=6384
+2026-11-24 14:22:09.221 -0500 ERROR ReportsController - Request failed status=500 path=/reports/daily exception=OutOfMemoryException correlationId=mock-corr-3001
+2026-11-24 15:48:33.105 -0500 WARN  OrderRepository - Slow SQL operation GetOrderLines durationMs=1077 threshold=1000 correlationId=mock-corr-4001 orderId=[REDACTED]
+2026-11-24 16:55:11.832 -0500 INFO  Cache - Product cache refresh completed durationMs=2104 itemsLoaded=1192
+2026-11-24 16:59:55.001 -0500 INFO  Hosting - Application shutdown initiated; processId=6384 reason=ServerShutdown
+2026-11-25 02:00:11.449 -0500 WARN  Hosting - Application pool recycle signal received; processId=6384 trigger=ScheduledRecycle scheduledTime=02:00
+2026-11-25 02:00:28.871 -0500 INFO  Hosting - Application started; processId=7812 appPool=LegacyOrdersPool clr=4.0.30319.0 iis=10.0 warmup=preload
+2026-11-25 02:00:30.014 -0500 INFO  SqlConnectionPool - Connection pool initialized; server=SQLPROD01 database=OrdersDB minPoolSize=5 maxPoolSize=100
+2026-11-25 02:00:32.219 -0500 INFO  Cache - Product cache warm-up completed durationMs=1887 itemsLoaded=1193
+2026-11-25 14:11:52.902 -0500 ERROR OrderRepository - Database command timeout durationMs=30000 operation=SubmitOrder correlationId=mock-corr-5001
+2026-11-25 14:12:09.122 -0500 ERROR OrderService - Order submission failed exception=TimeoutException message="downstream order database call exceeded configured timeout of 30000ms" correlationId=mock-corr-5002
+2026-11-25 14:13:20.442 -0500 ERROR GlobalExceptionHandler - Unhandled exception path=/api/orders method=POST exception=TimeoutException correlationId=mock-corr-5003 processId=7812
+2026-11-25 14:13:21.009 -0500 ERROR OrdersController - Request failed status=500 path=/api/orders exception=TimeoutException correlationId=mock-corr-5003
+2026-11-25 14:14:33.788 -0500 ERROR OrderRepository - Database command timeout durationMs=30001 operation=SubmitOrder correlationId=mock-corr-5004
+2026-11-25 14:14:50.117 -0500 ERROR OrderService - Order submission failed exception=TimeoutException message="downstream order database call exceeded configured timeout of 30000ms" correlationId=mock-corr-5004
+2026-11-25 14:16:04.552 -0500 WARN  CircuitBreaker - OrdersDB circuit breaker opened after 3 consecutive timeouts; fallbackEnabled=false
+2026-11-25 14:20:01.000 -0500 INFO  Cache - Product cache refresh completed durationMs=184 itemsLoaded=1193
+2026-11-25 14:35:17.441 -0500 INFO  CircuitBreaker - OrdersDB circuit breaker closed; connection restored after 1153 seconds

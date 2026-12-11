@@ -1,5 +1,75 @@
 [
   {
+    "timestamp": "2026-11-24T08:00:14-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5186,
+    "level": "Information",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "A worker process with process id of '4120' serving application pool 'LegacyOrdersPool' has started successfully. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T08:00:14-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5009,
+    "level": "Information",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "A new worker process for application pool 'LegacyOrdersPool' has been created with process identifier '4120'. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T09:03:27-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "Event code: 3005. Event message: An unhandled exception has occurred. Event time: 2026-11-24 09:03:27. Process information: Process ID: 4120. Application information: Application virtual path: /LegacyOrders. Exception information: Exception type: System.Data.SqlClient.SqlException. Exception message: A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T09:03:28-05:00",
+    "log": "Application",
+    "provider": ".NET Runtime",
+    "event_id": 1026,
+    "level": "Error",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "Application: LegacyOrders.Web.exe. .NET Runtime version: 4.0.30319.0. Description: The process was terminated due to an unhandled exception. Exception Info: System.Data.SqlClient.SqlException: A network-related or instance-specific error occurred while establishing a connection to SQL Server. Stack: at System.Data.SqlClient.SqlInternalConnectionTds.AttemptOneLogin(...) at LegacyOrders.Data.OrderRepository.GetOrderLines(Int32 orderId). (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T10:00:03-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "Event code: 3005. Event message: An unhandled exception has occurred. Event time: 2026-11-24 10:00:03. Process information: Process ID: 4120. Application information: Application virtual path: /LegacyOrders. Exception information: Exception type: System.Data.SqlClient.SqlException. Exception message: Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T10:03:11-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "Event code: 3005. An unhandled exception has occurred. Exception type: System.Data.SqlClient.SqlException. Exception message: Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding. Source path: /api/orders. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T10:08:45-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 4120,
+    "message": "Event code: 3005. An unhandled exception has occurred during report generation. Exception type: System.TimeoutException. Exception message: The operation has timed out. Source: ReportService.GenerateDailyReport. CorrelationId: mock-corr-1003. (synthetic example)"
+  },
+  {
     "timestamp": "2026-11-24T10:17:42-05:00",
     "log": "System",
     "provider": "Microsoft-Windows-WAS",
@@ -7,7 +77,7 @@
     "level": "Warning",
     "app_pool": "LegacyOrdersPool",
     "process_id": 4120,
-    "message": "A worker process serving application pool was recycled due to configured private memory limit (synthetic example)."
+    "message": "A worker process serving application pool 'LegacyOrdersPool' was recycled due to configured private memory limit (private bytes = 2053 MB; limit = 2000 MB). (synthetic example)"
   },
   {
     "timestamp": "2026-11-24T10:18:03-05:00",
@@ -17,17 +87,67 @@
     "level": "Information",
     "app_pool": "LegacyOrdersPool",
     "process_id": 6384,
-    "message": "A worker process was created for application pool (synthetic example)."
+    "message": "A worker process with process id of '6384' serving application pool 'LegacyOrdersPool' has started successfully. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T10:18:03-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5009,
+    "level": "Information",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "A new worker process for application pool 'LegacyOrdersPool' has been created with process identifier '6384'. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T14:22:09-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "Event code: 3005. An unhandled exception has occurred. Exception type: System.OutOfMemoryException. Exception message: Array dimensions exceeded supported range. Stack: at System.Web.HttpResponse.BinaryWrite(Byte[]) at LegacyOrders.Web.Controllers.ReportsController.DownloadReport(). CorrelationId: mock-corr-3001. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-24T14:22:09-05:00",
+    "log": "Application",
+    "provider": ".NET Runtime",
+    "event_id": 1026,
+    "level": "Error",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 6384,
+    "message": "Application: LegacyOrders.Web.exe. Description: The process encountered a System.OutOfMemoryException at LegacyOrders.Web.Controllers.ReportsController.DownloadReport. This exception was caught by the global exception handler and the request was returned a 500 response. The process continues. (synthetic example)"
   },
   {
     "timestamp": "2026-11-25T02:00:11-05:00",
     "log": "System",
     "provider": "Microsoft-Windows-WAS",
     "event_id": 5074,
-    "level": "Warning",
+    "level": "Information",
     "app_pool": "LegacyOrdersPool",
     "process_id": 6384,
-    "message": "Worker process recycled by scheduled configuration (synthetic example)."
+    "message": "A worker process serving application pool 'LegacyOrdersPool' was recycled due to a scheduled configuration recycle (time=02:00). (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-25T02:00:28-05:00",
+    "log": "System",
+    "provider": "Microsoft-Windows-WAS",
+    "event_id": 5186,
+    "level": "Information",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 7812,
+    "message": "A worker process with process id of '7812' serving application pool 'LegacyOrdersPool' has started successfully. (synthetic example)"
+  },
+  {
+    "timestamp": "2026-11-25T14:11:52-05:00",
+    "log": "Application",
+    "provider": "ASP.NET 4.0.30319.0",
+    "event_id": 1309,
+    "level": "Warning",
+    "app_pool": "LegacyOrdersPool",
+    "process_id": 7812,
+    "message": "Event code: 3005. An unhandled exception has occurred. Exception type: System.Data.SqlClient.SqlException. Exception message: Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding. Source: OrderRepository.SubmitOrder. CorrelationId: mock-corr-2001. (synthetic example)"
   },
   {
     "timestamp": "2026-11-25T14:12:09-05:00",
@@ -36,8 +156,8 @@
     "event_id": 1026,
     "level": "Error",
     "app_pool": "LegacyOrdersPool",
-    "process_id": 6384,
-    "message": "Application: LegacyOrders.Web.exe. Exception: System.TimeoutException: downstream order database call exceeded configured timeout (synthetic example)."
+    "process_id": 7812,
+    "message": "Application: LegacyOrders.Web.exe. .NET Runtime version: 4.0.30319.0. Exception: System.TimeoutException: downstream order database call exceeded configured timeout of 30000ms. Stack: at LegacyOrders.Data.OrderRepository.SubmitOrder(OrderDto order) at LegacyOrders.Business.OrderService.PlaceOrder(OrderRequest req) at LegacyOrders.Web.Controllers.OrdersController.Post(OrderRequest req). CorrelationId: mock-corr-2002. (synthetic example)"
   },
   {
     "timestamp": "2026-11-25T14:13:20-05:00",
@@ -46,7 +166,7 @@
     "event_id": 1309,
     "level": "Warning",
     "app_pool": "LegacyOrdersPool",
-    "process_id": 6384,
-    "message": "Event code 3005: unhandled exception occurred during request execution (synthetic example)."
+    "process_id": 7812,
+    "message": "Event code: 3005. An unhandled exception occurred during the execution of the current web request. Exception type: System.TimeoutException. Exception message: downstream order database call exceeded configured timeout. CorrelationId: mock-corr-2003. (synthetic example)"
   }
 ]

@@ -19,14 +19,14 @@ Produce an evidence-based baseline for the IIS-hosted .NET Framework application
 
 ## Required deliverables
 Create or update:
-- `output/assessment-report.md`
-- `output/metrics-summary.csv`
-- `output/anomalies.csv`
-- `output/data-quality-report.md`
-- `output/modern-dotnet-comparison-plan.md`
+- `output/assessment-report-2.md`
+- `output/metrics-summary-2.csv`
+- `output/anomalies-2.csv`
+- `output/data-quality-report-2.md`
+- `output/modern-dotnet-comparison-plan-2.md`
 
 ## Report structure
-`assessment-report.md` must include:
+`assessment-report-2.md` must include:
 1. Executive summary
 2. Scope, files, and time coverage
 3. Data quality and assumptions

@@ -88,10 +88,10 @@ For each proposed modernization target, provide a measurable validation method a
 
 ### FR-11 Output formats
 Generate:
-- `assessment-report.md`
-- `metrics-summary.csv`
-- `anomalies.csv`
-- `data-quality-report.md`
+- `assessment-report-2.md`
+- `metrics-summary-2.csv`
+- `anomalies-2.csv`
+- `data-quality-report-2.md`
 - Optional charts if the environment supports them.
 
 ### FR-12 Privacy and security

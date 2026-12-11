@@ -21,8 +21,8 @@
   - [ ] 5.2 Preserve source references and confidence rationale.
 - [ ] 6. Generate outputs.
   - [ ] 6.1 Generate executive summary and detailed Markdown report.
-  - [ ] 6.2 Generate metrics-summary.csv and anomalies.csv.
-  - [ ] 6.3 Generate data-quality-report.md.
+  - [ ] 6.2 Generate metrics-summary-2.csv and anomalies-2.csv.
+  - [ ] 6.3 Generate data-quality-report-2.md.
 - [ ] 7. Validate.
   - [ ] 7.1 Add tests for percentiles, status rates, malformed rows, and missing timestamps.
   - [ ] 7.2 Add tests for PID changes and counter resets.

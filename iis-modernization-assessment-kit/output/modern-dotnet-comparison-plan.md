@@ -4,7 +4,7 @@
 
 **Version**: 1.0  
 **Analyst**: Kiro AI assessment workflow v1.0  
-**Companion documents**: `assessment-report.md`, `data-quality-report.md`, `metrics-summary.csv`
+**Companion documents**: `assessment-report-2.md`, `data-quality-report-2.md`, `metrics-summary-2.csv`
 
 ---
 
@@ -185,7 +185,7 @@ The endpoint mix observed in the IIS log (approximate percentages based on the s
 
 ## 5. Acceptance Criteria Template
 
-For each validation target from `assessment-report.md` §13, the following fields must be completed before the comparison run:
+For each validation target from `assessment-report-2.md` §13, the following fields must be completed before the comparison run:
 
 ```
 Target ID:

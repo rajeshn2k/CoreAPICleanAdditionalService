@@ -58,7 +58,7 @@ A second, independent event on 2026-11-25 (outside the IIS log coverage window) 
 
 ## 3. Data Quality and Assumptions
 
-See `data-quality-report.md` for the full ledger. Critical assumptions affecting this report:
+See `data-quality-report-2.md` for the full ledger. Critical assumptions affecting this report:
 
 1. **IIS log timestamps are local EST** (UTC-5), consistent with explicit offsets in other sources. If the IIS log is UTC, the stress window aligns to 15:00–15:17 EST, which does not match recorded events. All correlations assume local time.
 2. **PerfMon PID column does not update after recycle**. Rows from 10:20 onward retain PID `4120` but reflect the new process `6384`. Samples after the recycle are reported with this caveat; they are not attributed to PID 4120.
@@ -121,7 +121,7 @@ Three requests returned 5xx status codes (`502` at 10:01:00, `503` at 10:05:00, 
 
 ### 5.4 Recovery period (10:20–13:40)
 
-After the recycle, `time-taken` values return to baseline. Sporadic high values (500–860 ms) appear throughout the afternoon but are isolated and not accompanied by queue growth or 5xx clusters, except for isolated anomalies documented in `anomalies.csv`.
+After the recycle, `time-taken` values return to baseline. Sporadic high values (500–860 ms) appear throughout the afternoon but are isolated and not accompanied by queue growth or 5xx clusters, except for isolated anomalies documented in `anomalies-2.csv`.
 
 ### 5.5 Full-dataset percentiles (all 686 parsed requests)
 
@@ -203,7 +203,7 @@ Normal range: 126–420 KB (highly variable across samples; no directional trend
 
 ### 7.4 CLR counter mapping note
 
-`.NET Framework CLR performance counters` (the `\.NET CLR Memory(...)` family) have no one-to-one equivalent in modern .NET runtime diagnostics. Modern .NET uses EventCounters, `dotnet-counters`, and OpenTelemetry metrics with different names, semantics, and collection mechanisms. See `modern-dotnet-comparison-plan.md` for the concept mapping.
+`.NET Framework CLR performance counters` (the `\.NET CLR Memory(...)` family) have no one-to-one equivalent in modern .NET runtime diagnostics. Modern .NET uses EventCounters, `dotnet-counters`, and OpenTelemetry metrics with different names, semantics, and collection mechanisms. See `modern-dotnet-comparison-plan-2.md` for the concept mapping.
 
 ---
 
@@ -267,7 +267,7 @@ Two `401` responses are logged: 08:56:00 (`POST /Account/Login`) and 10:19:00 (`
 ### 9.2 PID 6384 (session: 10:18:03 onward)
 
 - Started by WAS event 5186 at `2026-11-24T10:18:03-05:00` (21 seconds after recycle trigger).
-- PerfMon counter data from 10:20 onward carries PID 4120 in the CSV — a data quality issue documented in `data-quality-report.md`. Those samples are attributed to the new process for behavioral analysis only, not for identity-specific conclusions.
+- PerfMon counter data from 10:20 onward carries PID 4120 in the CSV — a data quality issue documented in `data-quality-report-2.md`. Those samples are attributed to the new process for behavioral analysis only, not for identity-specific conclusions.
 - Subsequent planned recycle at `2026-11-25T02:00:11-05:00` (WAS event 5074 with "scheduled configuration" message), incident INC-2403 confirms this was planned.
 
 ### 9.3 Recycle classification
@@ -470,7 +470,7 @@ This timeline uses ±5-minute correlation windows as defined in the design spec.
 | VT-06 | Recovery from SQL timeout injection | ~21 seconds to new process start (recycle-based) | Liveness probe detects unhealthy state within 30s and routes traffic away; no manual recycle required | Operability improvement | SRE / Architecture |
 | VT-07 | GC % time at steady state | ~3.3% mean | < 5% mean under equivalent load | GC overhead should not regress significantly in modern .NET | Architecture |
 
-**Measurement conditions required**: see `modern-dotnet-comparison-plan.md` for workload equivalence requirements. These targets are meaningless without matching load profile, warm-up period, hardware/instance count, and dependency topology.
+**Measurement conditions required**: see `modern-dotnet-comparison-plan-2.md` for workload equivalence requirements. These targets are meaningless without matching load profile, warm-up period, hardware/instance count, and dependency topology.
 
 ---
 
