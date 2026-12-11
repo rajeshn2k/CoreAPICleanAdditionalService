@@ -1,0 +1,9 @@
+
+## Testing
+
+Unit tests must validate each interceptor independently.
+
+Integration tests must validate actual EF Core operations.
+
+Performance tests must compare instrumented and
+uninstrumented execution.

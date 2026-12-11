@@ -1,0 +1,9 @@
+I have built a .net 10 api with Microsoft.EntityFrameworkCore, 
+
+I would like to implement interceptors provided by EF Core, 
+
+this should be done for all use cases in order to cover for all metrics like observability, performance, throughput, scalability measurements 
+
+I want use KIRO AI dev tool to code this as SDD
+
+I need you to provide all necessary speck for this
