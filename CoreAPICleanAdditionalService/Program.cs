@@ -68,6 +68,18 @@ public static class Program
 
         // Pipeline
 
+        // ------------------------------------------------------------
+        // Correlation ID
+        // ------------------------------------------------------------
+
+        app.UseCorrelationId();
+
+        // ------------------------------------------------------------
+        // Global Exception Handler
+        // ------------------------------------------------------------
+
+        app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+
         // Use CORS
         app.UseCors("AllowAll");
 

@@ -4,93 +4,213 @@ using Microsoft.AspNetCore.Mvc;
 namespace Core.API.Clean.AdditionalService.Controllers
 {
     /// <summary>
-    /// PersonController
+    /// V2 Controller for managing persons with standardized API response format
     /// </summary>
-    [Route("api/[controller]")]
     [ApiController]
-    public class PersonController(PersonDirector personDirector) : ControllerBase
+    [Route("api/v{version:apiVersion}/[controller]")]
+    public class PersonController : ControllerBase
     {
-        private readonly PersonDirector personDirector = personDirector;
+        private readonly PersonDirector _personDirector;
+        private readonly ILogger<PersonController> _logger;
 
-        [HttpGet]
-        public async Task<IEnumerable<PersonDTO>> Get()
+        public PersonController(PersonDirector personDirector, ILogger<PersonController> logger)
         {
-            var result = await personDirector.GetEntitiesAsync(default).ConfigureAwait(false);
-            return result;
-        }
-
-        [HttpGet("{personId}")]
-        public async Task<PersonDTO> GetById(string personId)
-        {
-            var result = await personDirector.GetEntityByIdAsync(personId, default).ConfigureAwait(false);
-            return result;
+            _personDirector = personDirector;
+            _logger = logger;
         }
 
         /// <summary>
-        /// SearchByPerson.
+        /// Gets all persons
         /// </summary>
-        /// <param name="searchVale">searchVale insludes CATEGORY or FIRSTNAME or LASTNAME only.</param>
-        [HttpGet("SearchByPerson/{searchVale}")]
-        public async Task<IEnumerable<PersonDTO>> SearchByPerson(string searchVale)
+        [HttpGet]
+        public async Task<ActionResult<ApiResponse<IEnumerable<PersonDTO>>>> Get()
         {
-            var result = await personDirector.SearchEntitiesAsync(searchVale, default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var persons = await _personDirector.GetEntitiesAsync(default).ConfigureAwait(false);
+
+            var response = ApiResponse<IEnumerable<PersonDTO>>.CreateSuccess(
+                persons,
+                "Persons retrieved successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
+        /// <summary>
+        /// Gets a person by ID
+        /// </summary>
+        [HttpGet("{personId}")]
+        public async Task<ActionResult<ApiResponse<PersonDTO>>> GetById(string personId)
+        {
+            var correlationId = HttpContext.GetCorrelationId();
+            var person = await _personDirector.GetEntityByIdAsync(personId, default).ConfigureAwait(false);
+
+            if (person == null)
+            {
+                var errorResponse = ApiErrorResponse.CreateError(
+                    ErrorCodes.PERSON_NOT_FOUND,
+                    $"Person with ID {personId} not found",
+                    404,
+                    correlationId,
+                    HttpContext.Request.Path);
+
+                return NotFound(errorResponse);
+            }
+
+            var response = ApiResponse<PersonDTO>.CreateSuccess(
+                person,
+                "Person retrieved successfully",
+                correlationId);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Search persons by category, first name, or last name
+        /// </summary>
+        [HttpGet("SearchByPerson/{searchValue}")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<PersonDTO>>>> SearchByPerson(string searchValue)
+        {
+            var correlationId = HttpContext.GetCorrelationId();
+            var persons = await _personDirector.SearchEntitiesAsync(searchValue, default).ConfigureAwait(false);
+
+            var response = ApiResponse<IEnumerable<PersonDTO>>.CreateSuccess(
+                persons,
+                "Persons search completed successfully",
+                correlationId);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Search persons by book ID
+        /// </summary>
         [HttpGet("SearchByBookId/{bookId}")]
-        public async Task<IEnumerable<PersonDTO>> SearchByBookId(string bookId)
+        public async Task<ActionResult<ApiResponse<IEnumerable<PersonDTO>>>> SearchByBookId(string bookId)
         {
-            var result = await personDirector.SearchEntitiesByForeignIdAsync(bookId, default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var persons = await _personDirector.SearchEntitiesByForeignIdAsync(bookId, default).ConfigureAwait(false);
+
+            var response = ApiResponse<IEnumerable<PersonDTO>>.CreateSuccess(
+                persons,
+                "Persons search completed successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
+        /// <summary>
+        /// Updates a person
+        /// </summary>
         [HttpPut("{personId}")]
-        public async Task<long> Put(string personId, PersonDTO person)
+        public async Task<ActionResult<ApiResponse<long>>> Put(string personId, PersonDTO person)
         {
-            var result = await personDirector.UpdateEntityByIdAsync(personId, person, default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var result = await _personDirector.UpdateEntityByIdAsync(personId, person, default).ConfigureAwait(false);
+
+            var response = ApiResponse<long>.CreateSuccess(
+                result,
+                "Person updated successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
-        //[HttpPut("Many")]
-        //public async Task<long> PutMany(IEnumerable<string> personsIds, IEnumerable<PersonDTO> persons)
-        //{
-        //    var result = await personDirector.UpdateEntitiesAsync(personsIds, persons, default).ConfigureAwait(false);
-        //    return result;
-        //}
-
+        /// <summary>
+        /// Creates a new person
+        /// </summary>
         [HttpPost]
-        public async Task<PersonDTO> Post(PersonCreateDTO person)
+        public async Task<ActionResult<ApiResponse<PersonDTO>>> Post(PersonCreateDTO person)
         {
-            var personresult = await personDirector.CreateEntityAsync(person, default).ConfigureAwait(false);
-            return personresult;
+            var correlationId = HttpContext.GetCorrelationId();
+            var personResult = await _personDirector.CreateEntityAsync(person, default).ConfigureAwait(false);
+
+            if (personResult == null)
+            {
+                var errorResponse = ApiErrorResponse.CreateError(
+                    ErrorCodes.INTERNAL_ERROR,
+                    "Failed to create person",
+                    500,
+                    correlationId,
+                    HttpContext.Request.Path);
+
+                return StatusCode(500, errorResponse);
+            }
+
+            var response = ApiResponse<PersonDTO>.CreateSuccess(
+                personResult,
+                "Person created successfully",
+                correlationId);
+
+            return CreatedAtAction(nameof(GetById), new { personId = personResult.id }, response);
         }
 
+        /// <summary>
+        /// Creates multiple persons
+        /// </summary>
         [HttpPost("Many")]
-        public async Task<IEnumerable<PersonDTO>> PostMany(IEnumerable<PersonCreateDTO> persons)
+        public async Task<ActionResult<ApiResponse<IEnumerable<PersonDTO>>>> PostMany(IEnumerable<PersonCreateDTO> persons)
         {
-            var personresult = await personDirector.CreateEntitiesAsync(persons, default).ConfigureAwait(false);
-            return personresult;
+            var correlationId = HttpContext.GetCorrelationId();
+            var personResult = await _personDirector.CreateEntitiesAsync(persons, default).ConfigureAwait(false);
+
+            var response = ApiResponse<IEnumerable<PersonDTO>>.CreateSuccess(
+                personResult,
+                "Persons created successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
+        /// <summary>
+        /// Deletes a person
+        /// </summary>
         [HttpDelete("{personId}")]
-        public async Task<long> Delete(string personId)
+        public async Task<ActionResult<ApiResponse<long>>> Delete(string personId)
         {
-            var result = await personDirector.DeleteEntityByIdAsync(personId, default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var result = await _personDirector.DeleteEntityByIdAsync(personId, default).ConfigureAwait(false);
+
+            var response = ApiResponse<long>.CreateSuccess(
+                result,
+                "Person deleted successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
+        /// <summary>
+        /// Deletes all persons
+        /// </summary>
         [HttpDelete("Many")]
-        public async Task<long> DeleteMany()
+        public async Task<ActionResult<ApiResponse<long>>> DeleteMany()
         {
-            var result = await personDirector.DeleteEntitiesAsync(default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var result = await _personDirector.DeleteEntitiesAsync(default).ConfigureAwait(false);
+
+            var response = ApiResponse<long>.CreateSuccess(
+                result,
+                "All persons deleted successfully",
+                correlationId);
+
+            return Ok(response);
         }
 
+        /// <summary>
+        /// Loads all persons for new database initialization
+        /// </summary>
         [HttpGet("LoadAllPersonForNewDatabase")]
-        public async Task<IEnumerable<PersonDTO>> LoadAllPersonForNewDatabase()
+        public async Task<ActionResult<ApiResponse<IEnumerable<PersonDTO>>>> LoadAllPersonForNewDatabase()
         {
-            var result = await personDirector.LoadAllEntityForNewDatabase(default).ConfigureAwait(false);
-            return result;
+            var correlationId = HttpContext.GetCorrelationId();
+            var result = await _personDirector.LoadAllEntityForNewDatabase(default).ConfigureAwait(false);
+
+            var response = ApiResponse<IEnumerable<PersonDTO>>.CreateSuccess(
+                result,
+                "Persons loaded successfully",
+                correlationId);
+
+            return Ok(response);
         }
     }
 }
