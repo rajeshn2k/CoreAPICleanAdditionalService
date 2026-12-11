@@ -66,6 +66,20 @@ Methods:
 - LogTransactionFailure
 - LogSaveChangesFailure
 
+### IDbErrorClassifier
+
+Responsible for classifying provider exceptions into
+a bounded DatabaseErrorType enumeration.
+
+Methods:
+
+- Classify(Exception exception) → DatabaseErrorType
+
+A SqliteErrorClassifier implementation shall be provided
+for the SQLite provider. The classifier is injectable
+so that alternative providers can supply their own
+implementation without modifying interceptor code.
+
 ## 3. Interceptor Components
 
 Create:
@@ -77,6 +91,7 @@ DatabaseSaveChangesInterceptor
 DatabaseMaterializationInterceptor
 DatabaseQueryExpressionInterceptor
 DatabaseIdentityResolutionInterceptor
+SqliteErrorClassifier
 
 Each interceptor shall inherit from the appropriate
 EF Core base class or implement the relevant interface.
@@ -111,6 +126,13 @@ only when enabled.
 Distinguish command execution duration from
 reader consumption duration.
 
+Thread safety: store per-command timing state in a
+ConcurrentDictionary<Guid, long> keyed on
+CommandEventData.CommandId. Never use instance fields
+or ThreadLocal<T> for per-command state. Remove entries
+in all terminal paths (Executed, Failed, Canceled) to
+prevent dictionary growth under errors.
+
 ## 5. Connection Interceptor Design
 
 Measure connection opening latency.
@@ -118,6 +140,11 @@ Measure connection opening latency.
 Track EF-observed open connection operations.
 
 Use thread-safe state tracking.
+
+Thread safety: store per-connection timing state using
+ConditionalWeakTable<DbConnection, ConnectionState>.
+This avoids retaining disposed connections and is
+lock-striped internally.
 
 Do not assume that connection opening equals
 a physical TCP connection establishment.
@@ -136,6 +163,9 @@ Handle commit, rollback and failure paths.
 Handle savepoint operations independently.
 
 Avoid double-counting transaction events.
+
+Thread safety: store per-transaction timing state using
+ConditionalWeakTable<DbTransaction, TransactionState>.
 
 ## 7. SaveChanges Interceptor Design
 
@@ -166,11 +196,32 @@ ThrowingConcurrencyException callbacks.
 Account for AutoDetectChanges behavior and avoid
 unnecessary additional ChangeTracker scans.
 
+Thread safety: store per-SaveChanges state using
+ConditionalWeakTable<DbContext, SaveChangesState>.
+When AddDbContextPool is used, DbContext instances are
+reused across requests. The ConditionalWeakTable entry
+must be removed at the end of every SaveChanges path
+(success, failure, or cancellation) to prevent stale
+state from carrying into the next request on a pooled
+context.
+
 ## 8. Materialization Design
 
 Use IMaterializationInterceptor callbacks.
 
-Support optional detailed instrumentation.
+IMaterializationInterceptor exposes CreatingInstance
+and InitializedInstance. There is no built-in timing
+hook. Duration measurement requires storing a start
+timestamp in CreatingInstance and computing elapsed
+time in InitializedInstance.
+
+Thread safety: store per-entity timing state using
+ConditionalWeakTable<object, MaterializationTimingState>
+to avoid memory leaks when entities are garbage collected.
+
+The EnableMaterializationMetrics flag gates entity count
+recording. The separate EnableDetailedMaterializationTiming
+flag gates duration measurement. Both default to false.
 
 Avoid expensive operations in materialization callbacks.
 
@@ -180,7 +231,7 @@ Do not perform external I/O inside interceptors.
 
 Create a dedicated Meter:
 
-Company.Product.EfCoreObservability
+AdditionalService.EfCore.Observability
 
 Create metric instruments once.
 
@@ -193,12 +244,13 @@ where lifecycle pairing is reliable.
 
 Use ObservableGauge only for genuinely sampled values.
 
-Suggested histogram boundaries:
+Default histogram boundaries (milliseconds):
 
 1, 5, 10, 25, 50, 100, 250, 500,
-1000, 2500, 5000, 10000, 30000 ms.
+1000, 2500, 5000, 10000, 30000
 
-The histogram configuration must remain adjustable.
+The histogram boundary configuration must remain
+adjustable via EfCoreObservabilityOptions.HistogramBoundariesMs.
 
 Use bounded metric tags:
 
@@ -215,7 +267,7 @@ Do not use high-cardinality values.
 
 Create ActivitySource:
 
-Company.Product.EfCoreObservability
+AdditionalService.EfCore.Observability
 
 Use ActivityKind.Client for database operations
 where appropriate.
@@ -226,6 +278,14 @@ Propagate current trace context.
 
 Do not duplicate equivalent spans from
 provider instrumentation.
+
+The host application must not register
+AddEntityFrameworkCoreInstrumentation() from the
+OpenTelemetry .NET contrib packages alongside this
+framework. Doing so will produce duplicate database
+spans per command. Set EnableTracing: false in
+EfCoreObservabilityOptions if the OTel EF Core
+instrumentation package is preferred instead.
 
 Avoid adding sensitive SQL statements or parameters.
 
@@ -242,7 +302,9 @@ The registration method shall:
 - Register metrics.
 - Register tracing.
 - Register logging abstractions.
-- Register interceptors.
+- Register interceptors as singletons.
+- Register IDbErrorClassifier as singleton
+  (SqliteErrorClassifier by default).
 - Provide a method to configure DbContextOptionsBuilder.
 
 Example:
@@ -258,6 +320,22 @@ and thread-safe.
 
 Never create a new singleton interceptor for
 each DbContext configuration.
+
+The host application must add the following packages
+to enable OTLP export. The observability library must
+not take a direct dependency on these packages:
+
+- OpenTelemetry.Extensions.Hosting
+- OpenTelemetry.Exporter.OpenTelemetryProtocol
+
+The host must register the Meter and ActivitySource
+with the OpenTelemetry SDK using:
+
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(m => m.AddMeter(
+        "AdditionalService.EfCore.Observability"))
+    .WithTracing(t => t.AddSource(
+        "AdditionalService.EfCore.Observability"));
 
 ## 12. Configuration
 
@@ -275,12 +353,18 @@ Example:
     "EnableTransactionMetrics": true,
     "EnableSaveChangesMetrics": true,
     "EnableMaterializationMetrics": false,
+    "EnableDetailedMaterializationTiming": false,
     "EnableQueryExpressionDiagnostics": false,
     "EnableIdentityResolutionDiagnostics": false,
     "EnableTracing": true,
     "EnableStructuredLogging": true,
     "CaptureSqlText": false,
-    "CaptureParameterValues": false
+    "CaptureParameterValues": false,
+    "MaxQueryFingerprintLengthChars": 200,
+    "HistogramBoundariesMs": [
+      1, 5, 10, 25, 50, 100, 250, 500,
+      1000, 2500, 5000, 10000, 30000
+    ]
   }
 }
 

@@ -203,11 +203,18 @@ Configuration shall include:
 - Slow query threshold.
 - Critical query threshold.
 - Enable detailed materialization metrics.
+- Enable detailed materialization timing (independent of
+  materialization metrics; default disabled).
 - Enable tracing.
 - Enable structured logging.
 - Enable query fingerprints.
-- Configure sampling.
+- Configure sampling strategy (delegated to OpenTelemetry SDK).
 - Configure sensitive-data protection.
+- Histogram bucket boundaries for duration measurements.
+  Default: [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500,
+  5000, 10000, 30000] milliseconds.
+- Maximum query fingerprint length in characters.
+  Default: 200.
 
 Invalid configuration shall be reported during startup
 validation where possible.
@@ -223,6 +230,13 @@ AddDbContext and AddDbContextPool where applicable.
 
 Interceptor instances shall follow correct EF Core
 lifetime and thread-safety requirements.
+
+When registered with AddDbContextPool, interceptors
+must be stateless per DbContext lifecycle. Per-operation
+timing state must be keyed on a request-scoped token
+(CommandId, DbConnection, or DbTransaction) and must
+never be stored in an instance field keyed on the
+DbContext instance itself.
 
 ### FR-014: Multiple DbContext Support
 
@@ -257,6 +271,32 @@ The system shall classify database errors into:
 
 Provider-specific error classification shall be isolated
 behind an abstraction.
+
+### FR-018: Provider Error Classification Interface
+
+The system shall define an IDbErrorClassifier interface
+that maps provider-specific exceptions to a bounded
+DatabaseErrorType enumeration.
+
+The interface shall expose:
+
+- Classify(Exception exception) → DatabaseErrorType
+
+A SqliteErrorClassifier implementation shall be provided
+for the SQLite provider using SqliteException.SqliteErrorCode.
+
+The interface must be injectable to support alternative
+provider classifiers without modifying interceptor code.
+
+DatabaseErrorType shall include:
+
+- Timeout
+- ConnectionFailure
+- Deadlock
+- ConstraintViolation
+- ConcurrencyConflict
+- Cancellation
+- Other
 
 ### FR-017: Telemetry Export
 
@@ -377,7 +417,17 @@ default database execution behavior.
 AC-013: Instrumentation failures must not cause
 business operations to fail.
 
-AC-014: Performance overhead must be measured
-against an uninstrumented baseline.
+AC-014: Instrumentation overhead must not exceed 2%
+throughput reduction and 5% P99 latency increase
+compared to an uninstrumented baseline, measured
+under a sustained load of 100 concurrent API requests.
+Results must be documented.
 
 AC-015: Unit, integration and load tests must pass.
+
+AC-016: When EnableSensitiveDataLogging is active on the
+host DbContext, the observability framework must not
+capture, record, or emit SQL parameter values through
+any telemetry channel (metrics, traces, or logs).
+A test must verify this using an intercepted command
+with known parameter values.

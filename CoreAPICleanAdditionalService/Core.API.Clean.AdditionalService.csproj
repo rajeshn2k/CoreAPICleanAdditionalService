@@ -21,6 +21,9 @@
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
 		<PackageReference Include="Serilog" Version="4.4.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
+		<!-- OpenTelemetry (Phase 10) -->
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -29,6 +32,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\CoreLibraryCleanAdditionalService\Core.Library.Clean.AdditionalService.csproj" />
+	  <ProjectReference Include="..\EfCoreObservability\EfCore.Observability.csproj" />
 	</ItemGroup>
 
 </Project>

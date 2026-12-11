@@ -1,0 +1,27 @@
+  Determining projects to restore...
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.DependencyInjection.Abstractions from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.DependencyInjection.Abstractions (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.DependencyInjection.Abstractions (>= 10.0.0)
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.Logging.Abstractions from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.Logging.Abstractions (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.Logging.Abstractions (>= 10.0.0)
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.Options from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.Options (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.Options (>= 10.0.0)
+  Failed to restore d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj (in 302 ms).
+
+Build FAILED.
+
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.DependencyInjection.Abstractions from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.DependencyInjection.Abstractions (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.DependencyInjection.Abstractions (>= 10.0.0)
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.Logging.Abstractions from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.Logging.Abstractions (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.Logging.Abstractions (>= 10.0.0)
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605: Warning As Error: Detected package downgrade: Microsoft.Extensions.Options from 10.0.11 to 10.0.0. Reference the package directly from the project to select a different version. 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.EntityFrameworkCore 10.0.11 -> Microsoft.Extensions.Caching.Memory 10.0.11 -> Microsoft.Extensions.Options (>= 10.0.11) 
+d:\RepoDownload\Git\CoreAPICleanAdditionalService\EfCoreObservability\EfCore.Observability.csproj : error NU1605:  EfCore.Observability -> Microsoft.Extensions.Options (>= 10.0.0)
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:01.04

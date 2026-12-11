@@ -1,5 +1,9 @@
 ﻿using Core.Library.Clean.AdditionalService;
 using Core.API.Clean.AdditionalService;
+using EfCore.Observability.Metrics;
+using EfCore.Observability.Tracing;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 
 public static class Program
 {
@@ -44,6 +48,23 @@ public static class Program
 
         // Dependency Injection - Application Services
         builder.Services.AddApplicationServices(builder.Configuration);
+
+        // OpenTelemetry Metrics (Phase 10.4)
+        // Note: Do NOT add AddEntityFrameworkCoreInstrumentation() — the custom
+        // observability framework handles all EF database spans to prevent duplicates.
+        builder.Services.AddOpenTelemetry()
+            .WithMetrics(metrics =>
+            {
+                metrics.AddMeter(DatabaseMetrics.MeterName);
+                // Export via OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is configured.
+                metrics.AddOtlpExporter();
+            })
+            .WithTracing(tracing =>
+            {
+                tracing.AddSource(DatabaseTracing.ActivitySourceName);
+                // Export via OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is configured.
+                tracing.AddOtlpExporter();
+            });
 
         // Add CORS
         builder.Services.AddCors(options =>
