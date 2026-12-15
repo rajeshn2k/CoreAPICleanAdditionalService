@@ -21,9 +21,9 @@ namespace Core.API.Clean.AdditionalService
         {
             // Check if correlation ID is already present in headers
             var correlationId = context.Request.Headers[CorrelationIdHeader].FirstOrDefault();
-            
+
             // If not present, generate a new one
-            if (string.IsNullOrEmpty(correlationId))
+            if (string.IsNullOrWhiteSpace(correlationId) || correlationId.Length > 128)
             {
                 correlationId = Guid.NewGuid().ToString();
             }
