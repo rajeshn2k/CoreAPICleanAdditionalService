@@ -1,6 +1,8 @@
 ﻿using Asp.Versioning;
 using Core.API.Clean.AdditionalService;
+using Core.API.Clean.AdditionalService.Middleware;
 using Core.Library.Clean.AdditionalService;
+using Serilog;
 
 public static class Program
 {
@@ -9,6 +11,15 @@ public static class Program
         string assemblyName = System.Reflection.Assembly.GetExecutingAssembly().GetName().Name ?? "AdditionalService";
 
         var builder = WebApplication.CreateBuilder(args);
+
+        // --------------------------------------------------
+        // Configure Serilog
+        // --------------------------------------------------
+        builder.Host.UseSerilog((context, services, configuration) => configuration
+            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext()
+        );
 
         // ------------------------------------------------------------
         // Configuration
@@ -142,6 +153,9 @@ public static class Program
         // ------------------------------------------------------------
 
         app.UseCorrelationId();
+
+        // Serilog request logging
+        app.UseCustomSerilogRequestLogging();
 
         // ------------------------------------------------------------
         // Global Exception Handler

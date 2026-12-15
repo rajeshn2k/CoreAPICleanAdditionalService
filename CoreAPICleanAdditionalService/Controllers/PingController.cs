@@ -24,7 +24,7 @@ namespace Core.API.Clean.AdditionalService.Controllers
 
             string value = JsonConvert.SerializeObject(keyValuePairs);
 
-            Log.Information(value);
+            Log.Debug(value);
 
             return new JsonResult(keyValuePairs);
         }

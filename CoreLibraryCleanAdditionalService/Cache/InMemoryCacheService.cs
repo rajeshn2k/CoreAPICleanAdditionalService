@@ -1,11 +1,8 @@
-using Microsoft.Extensions.Logging;
-
 namespace Core.Library.Clean.AdditionalService
 {
     public class InMemoryCacheService : ICacheService
     {
         private readonly Dictionary<string, CacheEntry> _cache = new();
-        //private readonly ILogger<InMemoryCacheService> _logger;
         private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
 
         public async Task<T> GetAsync<T>(string key, CancellationToken cancellationToken = default)
@@ -18,7 +15,6 @@ namespace Core.Library.Clean.AdditionalService
                 {
                     if (entry.Expiration > DateTime.UtcNow)
                     {
-                        //_logger.LogDebug("In-memory cache hit for key: {Key}", key);
                         return (T)entry.Value;
                     }
                     else
@@ -26,7 +22,7 @@ namespace Core.Library.Clean.AdditionalService
                         _cache.Remove(key);
                     }
                 }
-                return default(T);
+                return default;
             }
             /* Having 'NO' exception handler here will let Resilience Pipelin to enable the statergy
               * Polly Resilience Pipelin Implements staergy or policies such as Retry, Circuit breaker, TimeOut
@@ -48,7 +44,6 @@ namespace Core.Library.Clean.AdditionalService
                     Value = value,
                     Expiration = DateTime.UtcNow.Add(expiry)
                 };
-                //_logger.LogDebug("In-memory cache set for key: {Key}", key);
             }
             /* Having 'NO' exception handler here will let Resilience Pipelin to enable the statergy
               * Polly Resilience Pipelin Implements staergy or policies such as Retry, Circuit breaker, TimeOut
@@ -127,12 +122,6 @@ namespace Core.Library.Clean.AdditionalService
         public async Task RemoveAllByPatternAsync(string pattern, CancellationToken cancellationToken = default)
         {
             await RemoveByPatternAsync(pattern, cancellationToken);
-        }
-
-        private class CacheEntry
-        {
-            public object Value { get; set; }
-            public DateTime Expiration { get; set; }
         }
     }
 }

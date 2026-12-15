@@ -1,7 +1,5 @@
 ﻿namespace Core.Library.Clean.AdditionalService
 {
-    /// BookDirector NEED NOT TO HANDLE EXCEPTION
-    /// ALL OTHER SERVICES SUCH AS DBCONTEXT, CACHE, MESSAGING, MUST HANDLE EXCEPTION and CANNOT FAIL DIRECTOR
     public class BookDirector : IEntityDirector<BookDTO, BookCreateDTO>
     {
         private readonly IUnitOfWork unitOfWork;

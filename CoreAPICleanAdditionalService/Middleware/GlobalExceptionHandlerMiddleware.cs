@@ -1,24 +1,17 @@
-using System;
+using Core.Library.Clean.AdditionalService;
+using Serilog;
 using System.Text.Json;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 
 namespace Core.API.Clean.AdditionalService
 {
     public class GlobalExceptionHandlerMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger<GlobalExceptionHandlerMiddleware> _logger;
         private readonly IHostEnvironment _env;
 
-        public GlobalExceptionHandlerMiddleware(RequestDelegate next,
-            ILogger<GlobalExceptionHandlerMiddleware> logger,
-            IHostEnvironment env)
+        public GlobalExceptionHandlerMiddleware(RequestDelegate next, IHostEnvironment env)
         {
             _next = next ?? throw new ArgumentNullException(nameof(next));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _env = env ?? throw new ArgumentNullException(nameof(env));
         }
 
@@ -30,7 +23,6 @@ namespace Core.API.Clean.AdditionalService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception occurred while processing request");
                 await HandleExceptionAsync(context, ex);
             }
         }
@@ -39,7 +31,7 @@ namespace Core.API.Clean.AdditionalService
         {
             if (context.Response.HasStarted)
             {
-                _logger.LogWarning("The response has already started, the global exception handler will not be able to write the response.");
+                Log.Warning("The response has already started, the global exception handler will not be able to write the response.");
                 throw exception;
             }
 
@@ -52,8 +44,8 @@ namespace Core.API.Clean.AdditionalService
             var correlationId = context.GetCorrelationId();
 
             // Build ApiErrorResponse from shared library
-            var errorResponse = Core.Library.Clean.AdditionalService.ApiErrorResponse.CreateError(
-                Core.Library.Clean.AdditionalService.ErrorCodes.INTERNAL_ERROR,
+            var errorResponse = ApiErrorResponse.CreateError(
+                ErrorCodes.INTERNAL_ERROR,
                 "An unexpected error occurred.",
                 (int)System.Net.HttpStatusCode.ServiceUnavailable,
                 correlationId,

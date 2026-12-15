@@ -13,12 +13,9 @@ namespace Core.API.Clean.AdditionalService.Controllers.V2
     public class PersonController : ControllerBase
     {
         private readonly PersonDirector _personDirector;
-        private readonly ILogger<PersonController> _logger;
-
-        public PersonController(PersonDirector personDirector, ILogger<PersonController> logger)
+        public PersonController(PersonDirector personDirector)
         {
             _personDirector = personDirector;
-            _logger = logger;
         }
 
         /// <summary>

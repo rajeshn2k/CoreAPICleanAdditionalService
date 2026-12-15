@@ -1,7 +1,6 @@
 using Asp.Versioning;
 using Core.Library.Clean.AdditionalService;
 using Microsoft.AspNetCore.Mvc;
-using System.Buffers;
 
 namespace Core.API.Clean.AdditionalService.Controllers.V2
 {
@@ -15,12 +14,10 @@ namespace Core.API.Clean.AdditionalService.Controllers.V2
     public class BookController : ControllerBase
     {
         private readonly BookDirector _bookDirector;
-        private readonly ILogger<BookController> _logger;
 
-        public BookController(BookDirector bookDirector, ILogger<BookController> logger)
+        public BookController(BookDirector bookDirector)
         {
             _bookDirector = bookDirector;
-            _logger = logger;
         }
 
         /// <summary>

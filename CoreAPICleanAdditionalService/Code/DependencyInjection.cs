@@ -11,24 +11,17 @@ namespace Core.API.Clean.AdditionalService
         {
             services.AddSingleton(configuration);
 
-            // Logger
-            //services.AddSingleton<ServiceActionLogger>();
-
             // Dependency Injection for Entity Framework + SQLite
             ConfigureServices_DataAccess(services, configuration);
 
-            // Dependency Injection and Register for Directors
             services.AddTransient<BookDirector>();
             services.AddTransient<PersonDirector>();
-
             services.AddSingleton<ICacheService, InMemoryCacheService>();
-
             services.AddScoped<IMessagePublisher, InMemoryMessagePublisher>();
 
             return services;
         }
 
-        //Dependency Injection for Entity Framework + SQLite
         private static void ConfigureServices_DataAccess(IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<SqlDataBaseDataContext>(options =>

@@ -1,4 +1,5 @@
-using Core.Library.Clean.AdditionalService;
+using Serilog.Context;
+using System.Security.Claims;
 
 namespace Core.API.Clean.AdditionalService
 {
@@ -8,18 +9,18 @@ namespace Core.API.Clean.AdditionalService
     public class CorrelationIdMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger<CorrelationIdMiddleware> _logger;
+        private const string CorrelationIdHeader = "X-Correlation-ID";
+        private const string CorrelationIdItemKey = "CorrelationId";
 
-        public CorrelationIdMiddleware(RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
+        public CorrelationIdMiddleware(RequestDelegate next            )
         {
             _next = next;
-            _logger = logger;
         }
 
         public async Task InvokeAsync(HttpContext context)
         {
             // Check if correlation ID is already present in headers
-            var correlationId = context.Request.Headers["X-Correlation-ID"].FirstOrDefault();
+            var correlationId = context.Request.Headers[CorrelationIdHeader].FirstOrDefault();
             
             // If not present, generate a new one
             if (string.IsNullOrEmpty(correlationId))
@@ -28,22 +29,25 @@ namespace Core.API.Clean.AdditionalService
             }
 
             // Store correlation ID in HttpContext items for later use
-            context.Items["CorrelationId"] = correlationId;
+            context.Items[CorrelationIdItemKey] = correlationId;
 
-            // Add correlation ID to response headers
-            context.Response.Headers["X-Correlation-ID"] = correlationId;
+            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "Anonymous";
 
-            // Log the correlation ID for tracking
-            _logger.LogDebug("Processing request with CorrelationId: {CorrelationId}", correlationId);
-
-            try
+            using (LogContext.PushProperty("CorrelationId", correlationId))
+            //Additional Information
+            using (LogContext.PushProperty("UserId", userId))
+            using (LogContext.PushProperty("RequestPath", context.Request.Path))
+            using (LogContext.PushProperty("RequestMethod", context.Request.Method))
             {
+                context.Response.OnStarting(() =>
+                {
+                    // When a response is rendered X-Correlation-ID also rendered as reference
+                    // Add correlation ID to response headers
+                    context.Response.Headers[CorrelationIdHeader] = correlationId;
+                    return Task.CompletedTask;
+                });
+
                 await _next(context);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing request with CorrelationId: {CorrelationId}", correlationId);
-                throw;
             }
         }
     }
