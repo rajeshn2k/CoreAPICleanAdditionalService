@@ -16,8 +16,7 @@ namespace Core.Library.Clean.AdditionalService
     {
         private readonly DbSet<TEntity> dbSet;
         private readonly DbContext dbContext;
-        private Type typeOfEntity;
-
+        
         protected EntityFrameworkGenericRepository(DbContext sqlDbContext)
         {
             dbContext = sqlDbContext;
@@ -26,7 +25,6 @@ namespace Core.Library.Clean.AdditionalService
             {
                 //sqlDbBookContext.Database.SetCommandTimeout(TimeSpan.FromMinutes(3));
                 dbSet = dbContext.Set<TEntity>();
-                typeOfEntity = typeof(TEntity);
             }
         }
 
@@ -37,9 +35,6 @@ namespace Core.Library.Clean.AdditionalService
                             .AsNoTracking()
                             .ToListAsync(cancellationToken)
                             .ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {result.Count} rows selected from {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -50,9 +45,6 @@ namespace Core.Library.Clean.AdditionalService
                            .AsNoTracking()
                            .FirstOrDefaultAsync(cancellationToken)
                            .ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {(result == null ? -1 : 1)} rows SELECTED from {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -62,9 +54,6 @@ namespace Core.Library.Clean.AdditionalService
                             .AsNoTracking()
                             .ToListAsync(cancellationToken)
                             .ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {result.Count} rows SELECTED from {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -75,9 +64,6 @@ namespace Core.Library.Clean.AdditionalService
                     .ConfigureAwait(false);
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -88,9 +74,6 @@ namespace Core.Library.Clean.AdditionalService
                   .ConfigureAwait(false);
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -99,9 +82,6 @@ namespace Core.Library.Clean.AdditionalService
             dbSet.Update(entity);
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"--> EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -110,9 +90,6 @@ namespace Core.Library.Clean.AdditionalService
             dbSet.UpdateRange(entityies);
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"-->  EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -127,9 +104,6 @@ namespace Core.Library.Clean.AdditionalService
             }
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
-
             return result;
         }
 
@@ -144,9 +118,6 @@ namespace Core.Library.Clean.AdditionalService
             }
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-            //Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
-
             return result;
         }
     }

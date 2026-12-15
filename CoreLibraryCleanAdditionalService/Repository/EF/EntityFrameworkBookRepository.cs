@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Core.Library.Clean.AdditionalService
 {
@@ -11,9 +12,11 @@ namespace Core.Library.Clean.AdditionalService
     /// TO DO - UpdateManyAsync
     /// </summary>
     /// <param name="sqlDbContext"></param>
-    public class EntityFrameworkBookRepository(DbContext sqlDbContext) :
+    public class EntityFrameworkBookRepository(DbContext sqlDbContext, ILogger<EntityFrameworkBookRepository> logger) :
         EntityFrameworkGenericRepository<Book>(sqlDbContext), IEntityGenericRepository<Book>
     {
+        private readonly ILogger<EntityFrameworkBookRepository> logger = logger;
+
         public async Task<long> DeleteEntitiesAsync(CancellationToken cancellationToken)
         {
             return await DeleteAllAsync(cancellationToken).ConfigureAwait(false);
@@ -57,11 +60,14 @@ namespace Core.Library.Clean.AdditionalService
                 if (result > 0)
                     return entity;
                 else
+                {
+                    logger.LogError("Un successfull data base action");
                     return null;
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred while creating the entity {entity.Id}: {ex.Message}");
+                logger.LogError(ex, ex.Message);
                 return null;
             }
         }
@@ -83,11 +89,14 @@ namespace Core.Library.Clean.AdditionalService
                 if (result > 0)
                     return entityiesCopy;
                 else
+                {
+                    logger.LogError("Un successfull data base action");
                     return null;
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred while creating entities {string.Join(",", entityies.Select(b => b.Id))}: {ex.Message}");
+                logger.LogError(ex, ex.Message);
                 return null;
             }
         }
@@ -106,18 +115,19 @@ namespace Core.Library.Clean.AdditionalService
                     entityToBeUpdated.image = entity.image;
                     entityToBeUpdated.personId = entity.personId;
                     entityToBeUpdated.price = entity.price;
+                    entityToBeUpdated.bookName = entity.bookName;
 
                     return await UpdateAsync(entityToBeUpdated, cancellationToken).ConfigureAwait(false);
                 }
                 else
                 {
-                    Console.WriteLine($"Unable to find entity in database {entity.Id}");
+                    logger.LogError($"Un successfull data base action, Unable to find entity in database {entity.Id}");
                     return 0;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred while creating the entity {entity.Id}: {ex.Message}");
+                logger.LogError(ex, ex.Message);
                 return 0;
             }
         }
@@ -144,12 +154,13 @@ namespace Core.Library.Clean.AdditionalService
                             entityToBeUpdated.image = entity.image;
                             entityToBeUpdated.personId = entity.personId;
                             entityToBeUpdated.price = entity.price;
+                            entityToBeUpdated.bookName = entity.bookName;
 
                             entitiesToBeUpdated.Add(entityToBeUpdated);
                         }
                         else
                         {
-                            Console.WriteLine($"Unable to find entity in database {entity.Id}");
+                            logger.LogError($"Un successfull data base action, Unable to find entity in database {entity.Id}");
                         }
                     }
                 }
@@ -158,11 +169,12 @@ namespace Core.Library.Clean.AdditionalService
                 {
                     return await UpdateManyAsync(entitiesToBeUpdated, cancellationToken).ConfigureAwait(false);
                 }
+
                 return 0;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred while creating entities {string.Join(",", entityies.Select(b => b.Id))}: {ex.Message}");
+                logger.LogError(ex, ex.Message);
                 return 0;
             }
         }
