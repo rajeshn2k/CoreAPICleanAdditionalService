@@ -1,5 +1,4 @@
-﻿using Core.Library.Clean.AdditionalService.ResilientTest;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 
 namespace Core.Library.Clean.AdditionalService
 {
@@ -12,33 +11,24 @@ namespace Core.Library.Clean.AdditionalService
         private readonly IUnitOfWork unitOfWork;
         private readonly IMessagePublisher messagePublisher;
         private readonly ICacheService cacheService;
-        private readonly ILogger<PersonDirector> logger;
         private readonly BookDirector bookDirector;
-        private readonly ResilientTestService resilientTestService;
-        //e-exception, t-timeout, a-default
-        private readonly string testMode = "a";
         public PersonDirector(IUnitOfWork unitOfWork, IMessagePublisher messagePublisher, ICacheService cacheService,
-            ILogger<PersonDirector> logger, BookDirector bookDirector, ResilientTestService resilientTestService)
+            BookDirector bookDirector)
         {
             this.unitOfWork = unitOfWork;
             this.messagePublisher = messagePublisher;
             this.cacheService = cacheService;
-            this.logger = logger;
             this.bookDirector = bookDirector;
-            this.resilientTestService = resilientTestService;
         }
 
         public async Task<IEnumerable<PersonDTO>> GetEntitiesAsync(CancellationToken cancellationToken)
         {
-            //e-exception, t-timeout, a-default
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var cacheKey = "person:all";
             var cachedPersons = await cacheService.GetAsync<IEnumerable<PersonDTO>>(cacheKey, cancellationToken);
 
             if (cachedPersons != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 
@@ -61,7 +51,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPerson != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPerson;
             }
 
@@ -84,7 +74,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPersons != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 
@@ -107,7 +97,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPersons != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 

@@ -1,6 +1,4 @@
-﻿using Core.Library.Clean.AdditionalService.ResilientTest;
-using Microsoft.Extensions.Logging;
-using System.Threading.Channels;
+﻿using System.Threading.Channels;
 
 namespace Core.Library.Clean.AdditionalService
 {
@@ -9,16 +7,10 @@ namespace Core.Library.Clean.AdditionalService
     /// </summary>
     public class InMemoryMessagePublisher : IMessagePublisher, IDisposable
     {
-        private readonly ILogger<InMemoryMessagePublisher> _logger;
-        private readonly ResilientTestService resilientTestService;
         private readonly Channel<InMemoryMessage> _channel;
-        //e-exception, t-timeout, a-default
-        private readonly string testMode = "a";
-
-        public InMemoryMessagePublisher(ILogger<InMemoryMessagePublisher> logger, ResilientTestService resilientTestService)
+        
+        public InMemoryMessagePublisher()
         {
-            _logger = logger;
-            this.resilientTestService = resilientTestService;
             _channel = Channel.CreateUnbounded<InMemoryMessage>(
                 new UnboundedChannelOptions
                 {
@@ -26,17 +18,12 @@ namespace Core.Library.Clean.AdditionalService
                     SingleWriter = false,
                     AllowSynchronousContinuations = false
                 });
-
-            _logger.LogInformation("In-memory message publisher initialized successfully");
         }
 
         public async Task PublishAsync<TMessage>(TMessage message,
             CancellationToken cancellationToken) where TMessage : class
         {
             ArgumentNullException.ThrowIfNull(message);
-
-            //e-exception, t-timeout, a-default
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
 
             var routingKey = GetMessageRoutingKey(message);
 
@@ -55,8 +42,7 @@ namespace Core.Library.Clean.AdditionalService
 
             await _channel.Writer.WriteAsync(inMemoryMessage, cancellationToken);
 
-            _logger.LogDebug("Message published to in-memory channel. MessageType: {MessageType}, RoutingKey: {RoutingKey}",
-                inMemoryMessage.MessageType, routingKey);
+            //_logger.LogDebug("Message published to in-memory channel. MessageType: {MessageType}, RoutingKey: {RoutingKey}",                inMemoryMessage.MessageType, routingKey);
         }
 
         public async Task PublishAsync<TMessage>(IEnumerable<TMessage> messages,
@@ -192,7 +178,7 @@ namespace Core.Library.Clean.AdditionalService
         {
             _channel.Writer.TryComplete();
 
-            _logger.LogInformation("In-memory message publisher disposed");
+            //_logger.LogInformation("In-memory message publisher disposed");
         }
     }
 

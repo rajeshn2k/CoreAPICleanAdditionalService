@@ -1,7 +1,4 @@
-﻿using Core.Library.Clean.AdditionalService.ResilientTest;
-using Microsoft.Extensions.Logging;
-
-namespace Core.Library.Clean.AdditionalService
+﻿namespace Core.Library.Clean.AdditionalService
 {
     /// BookDirector NEED NOT TO HANDLE EXCEPTION
     /// ALL OTHER SERVICES SUCH AS DBCONTEXT, CACHE, MESSAGING, MUST HANDLE EXCEPTION and CANNOT FAIL DIRECTOR
@@ -10,34 +7,18 @@ namespace Core.Library.Clean.AdditionalService
         private readonly IUnitOfWork unitOfWork;
         private readonly IMessagePublisher messagePublisher;
         private readonly ICacheService cacheService;
-        private readonly ILogger<BookDirector> logger;
-        private readonly ResilientTestService resilientTestService;
 
-        //e-exception, t-timeout, a-default
-        private readonly string testMode = "a";
-
-        public BookDirector(IUnitOfWork unitOfWork, IMessagePublisher messagePublisher, ICacheService cacheService, ILogger<BookDirector> logger, ResilientTestService resilientTestService)
+        public BookDirector(IUnitOfWork unitOfWork, IMessagePublisher messagePublisher, ICacheService cacheService)
         {
             this.unitOfWork = unitOfWork;
             this.messagePublisher = messagePublisher;
             this.cacheService = cacheService;
-            this.logger = logger;
-            this.resilientTestService = resilientTestService;
         }
 
         public async Task<IEnumerable<BookDTO>> GetEntitiesAsync(CancellationToken cancellationToken)
         {
             var cacheKey = "book:all";
             IEnumerable<BookDTO> bookDTOs = null;
-
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
 
             /* Expectation due to InMemoryCacheService or RedisCacheService Handled in ResilientCacheService
              * ANY Expectation incured in CacheService turn it into a CACHE MISS by returning default*/
@@ -46,7 +27,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (bookDTOs != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return bookDTOs;
             }
 
@@ -72,15 +53,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<BookDTO> GetEntityByIdAsync(string entityId, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             /* Expectation due to InMemoryCacheService or RedisCacheService Handled in ResilientCacheService
             * ANY Expectation incured in CacheService turn it into a CACHE MISS by returning default*/
 
@@ -89,7 +61,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedBook != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBook;
             }
 
@@ -114,15 +86,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<IEnumerable<BookDTO>> SearchEntitiesAsync(string searchValue, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             /* Expectation due to InMemoryCacheService or RedisCacheService Handled in ResilientCacheService
              * ANY Expectation incured in CacheService turn it into a CACHE MISS by returning default*/
 
@@ -131,7 +94,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedBooks != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBooks;
             }
 
@@ -154,15 +117,6 @@ namespace Core.Library.Clean.AdditionalService
         }
         public async Task<IEnumerable<BookDTO>> SearchEntitiesByForeignIdAsync(string personId, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-              * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-              * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-              * Testing HTTPClinet for Book API Request due to delibrate time out
-              * HOW TO - API SHould take more time like 25 Secs to process data access
-              * and MVC WEB APP Polly should not wait more than 5 secons
-              */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             /* Expectation due to InMemoryCacheService or RedisCacheService Handled in ResilientCacheService
              * ANY Expectation incured in CacheService turn it into a CACHE MISS by returning default*/
             var cacheKey = $"book:person:{personId}";
@@ -170,7 +124,7 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedBooks != null)
             {
-                logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
+                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBooks;
             }
 
@@ -194,15 +148,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<long> UpdateEntityByIdAsync(string entityId, BookDTO book, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var bookEntity = BookMapper.BookDTOToBook(book);
 
             var result = await unitOfWork.BookRepository.UpdateAsync(entityId, bookEntity, cancellationToken).ConfigureAwait(false);
@@ -232,15 +177,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<long> UpdateEntitiesAsync(IEnumerable<string> bookIds, IEnumerable<BookDTO> books, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var bookEntities = books.Select(book => BookMapper.BookDTOToBook(book));
 
             var result = await unitOfWork.BookRepository.UpdateManyAsync(bookEntities, cancellationToken).ConfigureAwait(false);
@@ -269,15 +205,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<BookDTO> CreateEntityAsync(BookCreateDTO book, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var bookEntity = BookMapper.BookCreateDTOToBook(book);
 
             var result = await unitOfWork.BookRepository.CreateEntityAsync(bookEntity, cancellationToken).ConfigureAwait(false);
@@ -308,15 +235,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<IEnumerable<BookDTO>> CreateEntitiesAsync(IEnumerable<BookCreateDTO> books, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-              * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-              * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-              * Testing HTTPClinet for Book API Request due to delibrate time out
-              * HOW TO - API SHould take more time like 25 Secs to process data access
-              * and MVC WEB APP Polly should not wait more than 5 secons
-              */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var bookEntities = books.Select(book => BookMapper.BookCreateDTOToBook(book));
 
             var result = await unitOfWork.BookRepository.CreateEntitiesAsync(bookEntities, cancellationToken).ConfigureAwait(false);
@@ -346,15 +264,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<long> DeleteEntityByIdAsync(string entityId, CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var result = await unitOfWork.BookRepository.DeleteEntityByIdAsync(entityId, cancellationToken).ConfigureAwait(false);
 
             if (result > 0)
@@ -370,15 +279,6 @@ namespace Core.Library.Clean.AdditionalService
 
         public async Task<long> DeleteEntitiesAsync(CancellationToken cancellationToken)
         {
-            /* e-exception, t-timeout, a-default
-             * THIS IS THE ACTUAL TESTING OF THIS API RESILENCE
-             * THIS API PURPOSE IS TO SERVE DATA FROM SQL
-             * Testing HTTPClinet for Book API Request due to delibrate time out
-             * HOW TO - API SHould take more time like 25 Secs to process data access
-             * and MVC WEB APP Polly should not wait more than 5 secons
-             */
-            await resilientTestService.InjectIssueDelayExceptionNone(testMode, cancellationToken);
-
             var result = await unitOfWork.BookRepository.DeleteEntitiesAsync(cancellationToken).ConfigureAwait(false);
 
             if (result > 0)

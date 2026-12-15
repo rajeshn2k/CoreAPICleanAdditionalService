@@ -150,12 +150,6 @@ public static class Program
         app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
         // ------------------------------------------------------------
-        // Rate Limiting
-        // ------------------------------------------------------------
-
-        app.UseMiddleware<RateLimitingMiddleware>();
-
-        // ------------------------------------------------------------
         // CORS
         // ------------------------------------------------------------
 

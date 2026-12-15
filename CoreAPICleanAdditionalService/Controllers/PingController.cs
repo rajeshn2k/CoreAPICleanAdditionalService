@@ -1,6 +1,6 @@
-﻿using Asp.Versioning;
-//using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Serilog;
 using System.Diagnostics;
 
 namespace Core.API.Clean.AdditionalService.Controllers
@@ -22,9 +22,9 @@ namespace Core.API.Clean.AdditionalService.Controllers
                 { "ASPNETCORE_ENVIRONMENT", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "UNRESOLVED" }
             };
 
-            //string value = JsonConvert.SerializeObject(keyValuePairs);
+            string value = JsonConvert.SerializeObject(keyValuePairs);
 
-            //Log.Information(value);
+            Log.Information(value);
 
             return new JsonResult(keyValuePairs);
         }

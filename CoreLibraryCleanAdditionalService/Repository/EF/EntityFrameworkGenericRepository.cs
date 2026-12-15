@@ -38,7 +38,7 @@ namespace Core.Library.Clean.AdditionalService
                             .ToListAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {result.Count} rows selected from {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {result.Count} rows selected from {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -51,7 +51,7 @@ namespace Core.Library.Clean.AdditionalService
                            .FirstOrDefaultAsync(cancellationToken)
                            .ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {(result == null ? -1 : 1)} rows SELECTED from {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {(result == null ? -1 : 1)} rows SELECTED from {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -63,7 +63,7 @@ namespace Core.Library.Clean.AdditionalService
                             .ToListAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {result.Count} rows SELECTED from {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {result.Count} rows SELECTED from {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -76,7 +76,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -89,7 +89,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {result} rows INSERTED for {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -100,7 +100,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"--> EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"--> EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -111,7 +111,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"-->  EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"-->  EntityFramework - {result} rows UPDATED for {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -128,7 +128,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
 
             return result;
         }
@@ -145,7 +145,7 @@ namespace Core.Library.Clean.AdditionalService
 
             var result = await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
+            //Logger.LogInformation([$"-->  EntityFramework - {result} rows DELETED for {typeOfEntity.Name}"]);
 
             return result;
         }
