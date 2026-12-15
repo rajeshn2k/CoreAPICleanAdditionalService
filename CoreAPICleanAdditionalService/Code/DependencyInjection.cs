@@ -28,10 +28,14 @@ namespace Core.API.Clean.AdditionalService
                 {
                     options.UseSqlite(configuration.GetConnectionString("SqliteDBContext"));
 
+                    //ENABLE LOGGING DATA
                     options.EnableDetailedErrors();
-                    options.EnableSensitiveDataLogging();
 
-                    options.LogTo(Console.WriteLine, LogLevel.Error);
+                    //// This code will log SQL query with parameter values, which is sensitive data
+                    //if (environment.IsDevelopment())
+                    //{
+                    //    options.EnableSensitiveDataLogging();
+                    //}
                 });
 
             services.AddScoped<DbContext>(sp => sp.GetRequiredService<SqlDataBaseDataContext>());

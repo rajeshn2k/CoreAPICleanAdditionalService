@@ -7,6 +7,15 @@
     /// <summary>
     /// SerilogRequestLoggingMiddlewareExtensions - 
     /// is an extension methods for registering existing UseSerilogRequestLogging middleware
+    /// 
+    /// UseSerilogRequestLogging() middleware is already capturing HTTP request-level information, including:
+    /// 
+    /// HTTP method(GET, POST, PUT, DELETE).
+    /// Request path.
+    /// HTTP response status code.
+    /// Total HTTP request execution time.
+    /// Authenticated user information.
+    /// Client IP and User-Agent.
     /// </summary>
     public static class SerilogRequestLoggingMiddlewareExtensions
     {

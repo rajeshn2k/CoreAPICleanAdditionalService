@@ -6,13 +6,18 @@ namespace Core.API.Clean.AdditionalService
 {
     public class GlobalExceptionHandlerMiddleware
     {
+        private readonly ILogger<GlobalExceptionHandlerMiddleware> _logger;
         private readonly RequestDelegate _next;
         private readonly IHostEnvironment _env;
 
-        public GlobalExceptionHandlerMiddleware(RequestDelegate next, IHostEnvironment env)
+        public GlobalExceptionHandlerMiddleware(
+            RequestDelegate next, 
+            IHostEnvironment env,
+            ILogger<GlobalExceptionHandlerMiddleware> logger)
         {
             _next = next ?? throw new ArgumentNullException(nameof(next));
             _env = env ?? throw new ArgumentNullException(nameof(env));
+            _logger = logger;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -31,7 +36,7 @@ namespace Core.API.Clean.AdditionalService
         {
             if (context.Response.HasStarted)
             {
-                Log.Warning("The response has already started, the global exception handler will not be able to write the response.");
+                _logger.LogWarning("The response has already started, the global exception handler will not be able to write the response.");
                 throw exception;
             }
 

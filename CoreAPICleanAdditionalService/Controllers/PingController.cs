@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Serilog;
+using Serilog.Core;
 using System.Diagnostics;
 
 namespace Core.API.Clean.AdditionalService.Controllers
@@ -12,6 +13,13 @@ namespace Core.API.Clean.AdditionalService.Controllers
     //[Route("api/v{version:apiVersion}/[controller]")]
     public class PingController : ControllerBase
     {
+        private readonly ILogger<PingController> _logger;
+
+        public PingController(ILogger<PingController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpGet]
         public JsonResult GetEnvironment()
         {
@@ -24,7 +32,7 @@ namespace Core.API.Clean.AdditionalService.Controllers
 
             string value = JsonConvert.SerializeObject(keyValuePairs);
 
-            Log.Debug(value);
+            _logger.LogDebug(value);
 
             return new JsonResult(keyValuePairs);
         }
