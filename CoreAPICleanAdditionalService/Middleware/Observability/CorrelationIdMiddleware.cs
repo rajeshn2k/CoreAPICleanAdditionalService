@@ -12,7 +12,7 @@ namespace Core.API.Clean.AdditionalService
         private const string CorrelationIdHeader = "X-Correlation-ID";
         private const string CorrelationIdItemKey = "CorrelationId";
 
-        public CorrelationIdMiddleware(RequestDelegate next            )
+        public CorrelationIdMiddleware(RequestDelegate next)
         {
             _next = next;
         }
@@ -34,7 +34,7 @@ namespace Core.API.Clean.AdditionalService
             var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "Anonymous";
 
             using (LogContext.PushProperty("CorrelationId", correlationId))
-            //Additional Information
+            //Add more information + CorrelationId for observability
             using (LogContext.PushProperty("UserId", userId))
             using (LogContext.PushProperty("RequestPath", context.Request.Path))
             using (LogContext.PushProperty("RequestMethod", context.Request.Method))

@@ -1,6 +1,5 @@
 ﻿using Asp.Versioning;
 using Core.API.Clean.AdditionalService;
-using Core.API.Clean.AdditionalService.Middleware;
 using Core.Library.Clean.AdditionalService;
 using Serilog;
 

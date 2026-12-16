@@ -25,15 +25,15 @@ namespace Core.API.Clean.AdditionalService
             return null;
         }
 
-        /// <summary>
-        /// Sets the correlation ID in the current HttpContext
-        /// </summary>
-        public static void SetCorrelationId(this HttpContext context, string correlationId)
-        {
-            if (context != null)
-            {
-                context.Items[CorrelationIdKey] = correlationId;
-            }
-        }
+        ///// <summary>
+        ///// Sets the correlation ID in the current HttpContext
+        ///// </summary>
+        //public static void SetCorrelationId(this HttpContext context, string correlationId)
+        //{
+        //    if (context != null)
+        //    {
+        //        context.Items[CorrelationIdKey] = correlationId;
+        //    }
+        //}
     }
 }

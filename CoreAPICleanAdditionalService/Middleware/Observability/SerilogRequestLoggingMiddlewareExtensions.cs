@@ -1,4 +1,4 @@
-﻿namespace Core.API.Clean.AdditionalService.Middleware
+﻿namespace Core.API.Clean.AdditionalService
 {
     using Serilog;
     using Serilog.Events;
