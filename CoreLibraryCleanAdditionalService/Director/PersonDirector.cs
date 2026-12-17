@@ -28,7 +28,6 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPersons != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 
@@ -51,7 +50,6 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPerson != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPerson;
             }
 
@@ -74,7 +72,6 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPersons != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 
@@ -97,7 +94,6 @@ namespace Core.Library.Clean.AdditionalService
 
             if (cachedPersons != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedPersons;
             }
 

@@ -3,7 +3,7 @@ namespace Core.Library.Clean.AdditionalService
     /// <summary>
     /// Message published when a book is updated
     /// </summary>
-    public class BookUpdatedMessage : IMessage
+    public class BookUpdatedMessage : IMessageBase
     {
         public string BookId { get; set; }
         public BookDTO BookData { get; set; }

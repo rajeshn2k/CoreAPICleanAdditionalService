@@ -60,7 +60,6 @@ namespace Core.Library.Clean.AdditionalService
             try
             {
                 _cache.Remove(key);
-                //_logger.LogDebug("In-memory cache removed for key: {Key}", key);
             }
             /* Having 'NO' exception handler here will let Resilience Pipelin to enable the statergy
               * Polly Resilience Pipelin Implements staergy or policies such as Retry, Circuit breaker, TimeOut
@@ -81,7 +80,6 @@ namespace Core.Library.Clean.AdditionalService
                 {
                     _cache.Remove(key);
                 }
-                //_logger.LogDebug("In-memory cache removed {Count} keys matching pattern: {Pattern}", keysToRemove.Count, pattern);
             }
             /* Having 'NO' exception handler here will let Resilience Pipelin to enable the statergy
               * Polly Resilience Pipelin Implements staergy or policies such as Retry, Circuit breaker, TimeOut

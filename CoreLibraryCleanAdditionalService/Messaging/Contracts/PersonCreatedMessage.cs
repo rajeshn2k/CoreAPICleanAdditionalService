@@ -3,7 +3,7 @@ namespace Core.Library.Clean.AdditionalService
     /// <summary>
     /// Message published when a person is created
     /// </summary>
-    public class PersonCreatedMessage : IMessage
+    public class PersonCreatedMessage : IMessageBase
     {
         public string PersonId { get; set; }
         public PersonDTO PersonData { get; set; }

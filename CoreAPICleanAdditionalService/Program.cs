@@ -1,7 +1,6 @@
 ﻿using Asp.Versioning;
 using Core.API.Clean.AdditionalService;
 using Core.Library.Clean.AdditionalService;
-using Serilog;
 
 public static class Program
 {
@@ -11,14 +10,6 @@ public static class Program
 
         var builder = WebApplication.CreateBuilder(args);
 
-        // --------------------------------------------------
-        // Configure Serilog
-        // --------------------------------------------------
-        builder.Host.UseSerilog((context, services, configuration) => configuration
-            .ReadFrom.Configuration(context.Configuration)
-            .ReadFrom.Services(services)
-            .Enrich.FromLogContext()
-        );
 
         // ------------------------------------------------------------
         // Configuration
@@ -56,8 +47,6 @@ public static class Program
         // ------------------------------------------------------------
 
         builder.Services.AddApplicationServices(builder.Configuration);
-
-        //builder.Services.AddHostedService<InMemoryMessageConsumer>();
 
         // ------------------------------------------------------------
         // CORS
@@ -153,9 +142,6 @@ public static class Program
 
         app.UseCorrelationId();
 
-        // Serilog request logging
-        app.UseCustomSerilogRequestLogging();
-
         // ------------------------------------------------------------
         // Global Exception Handler
         // ------------------------------------------------------------
@@ -202,6 +188,9 @@ public static class Program
                 options.RoutePrefix = "swagger";
             });
         }
+
+        // Register logging scope middleware
+        app.UseMiddleware<RequestLoggingScopeMiddleware>();
 
         // ------------------------------------------------------------
         // Authorization

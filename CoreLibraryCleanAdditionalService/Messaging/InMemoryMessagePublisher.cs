@@ -41,8 +41,6 @@ namespace Core.Library.Clean.AdditionalService
               * ResilientMessagePublisher is the caller or excuter for actual InMemoryMessagePublisher*/
 
             await _channel.Writer.WriteAsync(inMemoryMessage, cancellationToken);
-
-            //_logger.LogDebug("Message published to in-memory channel. MessageType: {MessageType}, RoutingKey: {RoutingKey}",                inMemoryMessage.MessageType, routingKey);
         }
 
         public async Task PublishAsync<TMessage>(IEnumerable<TMessage> messages,
@@ -108,7 +106,7 @@ namespace Core.Library.Clean.AdditionalService
             };
         }
 
-        private IMessage CreateMessage(
+        private IMessageBase CreateMessage(
             object entity,
             string messageType,
             string messageAction)
@@ -177,24 +175,6 @@ namespace Core.Library.Clean.AdditionalService
         public void Dispose()
         {
             _channel.Writer.TryComplete();
-
-            //_logger.LogInformation("In-memory message publisher disposed");
         }
-    }
-
-    /// <summary>
-    /// Represents a message stored in the in-memory message channel.
-    /// </summary>
-    public sealed class InMemoryMessage
-    {
-        public required object Message { get; init; }
-
-        public required string MessageType { get; init; }
-
-        public required string RoutingKey { get; init; }
-
-        public required string CorrelationId { get; init; }
-
-        public DateTime Timestamp { get; init; }
     }
 }

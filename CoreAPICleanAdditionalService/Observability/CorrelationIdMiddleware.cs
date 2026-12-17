@@ -1,4 +1,3 @@
-using Serilog.Context;
 using System.Security.Claims;
 
 namespace Core.API.Clean.AdditionalService
@@ -33,22 +32,15 @@ namespace Core.API.Clean.AdditionalService
 
             var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "Anonymous";
 
-            using (LogContext.PushProperty("CorrelationId", correlationId))
-            //Add more information + CorrelationId for observability
-            using (LogContext.PushProperty("UserId", userId))
-            using (LogContext.PushProperty("RequestPath", context.Request.Path))
-            using (LogContext.PushProperty("RequestMethod", context.Request.Method))
+            context.Response.OnStarting(() =>
             {
-                context.Response.OnStarting(() =>
-                {
-                    // When a response is rendered X-Correlation-ID also rendered as reference
-                    // Add correlation ID to response headers
-                    context.Response.Headers[CorrelationIdHeader] = correlationId;
-                    return Task.CompletedTask;
-                });
+                // When a response is rendered X-Correlation-ID also rendered as reference
+                // Add correlation ID to response headers
+                context.Response.Headers[CorrelationIdHeader] = correlationId;
+                return Task.CompletedTask;
+            });
 
-                await _next(context);
-            }
+            await _next(context);
         }
     }
 

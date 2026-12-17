@@ -25,7 +25,6 @@
 
             if (bookDTOs != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return bookDTOs;
             }
 
@@ -59,7 +58,6 @@
 
             if (cachedBook != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBook;
             }
 
@@ -92,7 +90,6 @@
 
             if (cachedBooks != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBooks;
             }
 
@@ -122,7 +119,6 @@
 
             if (cachedBooks != null)
             {
-                //logger.LogDebug("Cache hit for key: {CacheKey}", cacheKey);
                 return cachedBooks;
             }
 
