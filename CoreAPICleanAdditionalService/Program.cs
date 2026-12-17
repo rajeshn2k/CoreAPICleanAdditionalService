@@ -42,6 +42,12 @@ public static class Program
             });
         });
 
+        // -------------------------------------
+        // OpenTelemetry
+        // -------------------------------------
+
+        builder.Services.AddApplicationOpenTelemetry(builder.Configuration, builder.Environment);
+
         // ------------------------------------------------------------
         // Application Services
         // ------------------------------------------------------------

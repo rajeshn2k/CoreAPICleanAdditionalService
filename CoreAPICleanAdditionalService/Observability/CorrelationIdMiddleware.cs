@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Claims;
 
 namespace Core.API.Clean.AdditionalService
@@ -24,13 +25,15 @@ namespace Core.API.Clean.AdditionalService
             // If not present, generate a new one
             if (string.IsNullOrWhiteSpace(correlationId) || correlationId.Length > 128)
             {
-                correlationId = Guid.NewGuid().ToString();
+                correlationId = Guid.NewGuid().ToString("N");
             }
 
             // Store correlation ID in HttpContext items for later use
             context.Items[CorrelationIdItemKey] = correlationId;
 
-            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "Anonymous";
+            // X-Correlation-ID is still separate from OpenTelemetry's native TraceId.
+            // Add correlation ID to the active OpenTelemetry trace
+            Activity.Current?.SetTag("correlation.id", correlationId);
 
             context.Response.OnStarting(() =>
             {

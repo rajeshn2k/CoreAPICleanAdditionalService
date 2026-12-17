@@ -4,3 +4,37 @@ dotnet add package Microsoft.EntityFrameworkCore.Tools
 
 
 Install-Package Newtonsoft.Json
+
+
+8. Configure the OTLP endpoint
+For local development, configure these environment variables:
+
+
+text
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+For production, configure the endpoint of your actual OpenTelemetry Collector or observability backend.
+
+Your application will now export:
+
+Logs through the OpenTelemetry logging provider.
+
+Traces through the OpenTelemetry tracing provider.
+
+Metrics through the OpenTelemetry metrics provider.
+
+
+
+dotnet add package OpenTelemetry.Extensions.Hosting
+
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
+
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore
+
+dotnet add package OpenTelemetry.Instrumentation.Http
+
+dotnet add package OpenTelemetry.Instrumentation.Runtime
+
+dotnet add package OpenTelemetry.Instrumentation.EntityFrameworkCore
+
+dotnet add package OpenTelemetry.Exporter.Console

@@ -4,6 +4,23 @@
     using Microsoft.Extensions.Logging.Abstractions;
     using Microsoft.Extensions.Logging.Console;
 
+    /*
+     * 
+     * Why REMOVE THIS FILE?
+
+Because you explicitly requested that the default Microsoft Console and Debug providers be removed.
+
+Your custom formatter was designed to format Console output. Without the Console provider, it will never be invoked.
+
+OpenTelemetry will instead export structured log records containing your metadata.
+
+You also don't need to manually retrieve MachineName and ProcessId in your logging middleware anymore because we registered them as OpenTelemetry resource attributes.
+
+One other detail: I would not preserve ThreadId as a resource attribute. An asynchronous HTTP request can execute on different thread-pool threads as it progresses, so a thread ID captured at request entry would not reliably identify the thread producing each log.
+
+If you absolutely require a thread ID for each individual log event, that requires a separate per-log enrichment implementation.
+
+    */
     public sealed class CustomConsoleFormatter : ConsoleFormatter
     {
         public CustomConsoleFormatter()

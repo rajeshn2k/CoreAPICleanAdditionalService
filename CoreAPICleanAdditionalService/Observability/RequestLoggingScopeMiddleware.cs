@@ -1,17 +1,12 @@
 ﻿namespace Core.API.Clean.AdditionalService
 {
     using System.Security.Claims;
-
     public sealed class RequestLoggingScopeMiddleware
     {
         private readonly RequestDelegate _next;
-
         private readonly ILogger<RequestLoggingScopeMiddleware> _logger;
-
         private readonly IConfiguration _configuration;
-
         private readonly IWebHostEnvironment _environment;
-
         public RequestLoggingScopeMiddleware(
             RequestDelegate next,
             ILogger<RequestLoggingScopeMiddleware> logger,
@@ -26,6 +21,12 @@
 
         public async Task InvokeAsync(HttpContext context)
         {
+            // Retrieve Correlation ID
+            var correlationId =
+                context.Items["CorrelationId"]?.ToString()
+                ?? "Unknown";
+
+            //Important: This middleware should run after authentication middleware, so that the User ID is available.
             var userId =
                 context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
                 ?? context.User.FindFirst("sub")?.Value
@@ -40,6 +41,7 @@
                 {
                     ["Application"] = application,
                     ["EnvironmentName"] = _environment.EnvironmentName,
+                    ["CorrelationId"] = correlationId,
                     ["UserId"] = userId
                 };
 
