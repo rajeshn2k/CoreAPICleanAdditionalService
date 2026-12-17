@@ -14,13 +14,9 @@ namespace Core.API.Clean.AdditionalService
             IConfiguration configuration,
             IWebHostEnvironment environment)
         {
-            var applicationName =
-            configuration["Application:Name"]
-            ?? "CoreAPICleanAdditionalService";
+            var applicationName = configuration["Application:Name"] ?? "CoreAPICleanAdditionalService";
 
-            var applicationVersion =
-                configuration["Application:Version"]
-                ?? "1.0.0";
+            var applicationVersion = configuration["Application:Version"] ?? "1.0.0";
 
             var resourceBuilder = ResourceBuilder.CreateDefault()
                 .AddService(
@@ -28,14 +24,9 @@ namespace Core.API.Clean.AdditionalService
                     serviceVersion: applicationVersion)
                 .AddAttributes(new Dictionary<string, object>
                 {
-                    ["deployment.environment.name"] =
-                        environment.EnvironmentName,
-
-                    ["host.name"] =
-                        Environment.MachineName,
-
-                    ["process.pid"] =
-                        Environment.ProcessId
+                    ["deployment.environment.name"] = environment.EnvironmentName,
+                    ["host.name"] = Environment.MachineName,
+                    ["process.pid"] = Environment.ProcessId
                 });
 
             // -----------------------------------------
@@ -68,7 +59,6 @@ namespace Core.API.Clean.AdditionalService
             // -----------------------------------------
 
             services.AddOpenTelemetry()
-                
                 .ConfigureResource(resource => resource
                     .AddService(
                         serviceName: applicationName,
