@@ -57,37 +57,6 @@ public static class Program
         });
 
         // ------------------------------------------------------------
-        // Configuration
-        // ------------------------------------------------------------
-
-        string environment = builder.Environment.EnvironmentName;
-
-        builder.Configuration.SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true);
-
-        // ------------------------------------------------------------
-        // Kestrel
-        // ------------------------------------------------------------
-
-        string kestrelEndpointUrl = builder.Configuration
-                .GetSection("Kestrel:Endpoints:Http:Url").Value ?? "http://localhost:8080";
-
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            var uri = new Uri(kestrelEndpointUrl);
-
-            options.ListenAnyIP(uri.Port, listenOptions =>
-            {
-                if (uri.Scheme.Equals(
-                        "https",
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    listenOptions.UseHttps();
-                }
-            });
-        });
-
-        // ------------------------------------------------------------
         // Application Services
         // ------------------------------------------------------------
 
