@@ -37,6 +37,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\Core.Aspire.OpenTelemetry.ServiceDefaults\Core.Aspire.OpenTelemetry.ServiceDefaults.csproj" />
 	  <ProjectReference Include="..\CoreLibraryCleanAdditionalService\Core.Library.Clean.AdditionalService.csproj" />
 	</ItemGroup>
 
