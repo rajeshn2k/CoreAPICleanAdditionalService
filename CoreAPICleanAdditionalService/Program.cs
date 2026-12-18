@@ -15,10 +15,10 @@ public static class Program
         // Configure Serilog
         // --------------------------------------------------
         builder.Host.UseSerilog((context, services, configuration) => configuration
-            .ReadFrom.Configuration(context.Configuration)
-            .ReadFrom.Services(services)
-            .Enrich.FromLogContext()
-        );
+                .ReadFrom.Configuration(context.Configuration)
+                .ReadFrom.Services(services)
+                .Enrich.FromLogContext()
+            );
 
         // ------------------------------------------------------------
         // Configuration

@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using Serilog;
-using Serilog.Core;
 using System.Diagnostics;
 
 namespace Core.API.Clean.AdditionalService.Controllers
