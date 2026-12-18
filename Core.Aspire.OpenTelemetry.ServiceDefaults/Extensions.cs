@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.ServiceDiscovery;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 namespace Microsoft.Extensions.Hosting
@@ -35,42 +35,67 @@ namespace Microsoft.Extensions.Hosting
                 http.AddServiceDiscovery();
             });
 
-            // Uncomment the following to restrict the allowed schemes for service discovery.
-            // builder.Services.Configure<ServiceDiscoveryOptions>(options =>
-            // {
-            //     options.AllowedSchemes = ["https"];
-            // });
-
             return builder;
         }
 
         public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
         {
-            builder.Logging.AddOpenTelemetry(logging =>
-            {
-                logging.IncludeFormattedMessage = true;
-                logging.IncludeScopes = true;
-            });
+            // NOTE: builder.Logging.AddOpenTelemetry() is intentionally NOT called here.
+            // Serilog is the application's logging framework and owns the OTLP log export path
+            // via Serilog.Sinks.OpenTelemetry. Adding the OTel ILogger provider here would
+            // cause duplicate log events reaching the OTLP endpoint.
+            // See: tech steering rule 5 — configure one intentional log export path.
 
             builder.Services.AddOpenTelemetry()
+                .ConfigureResource(resource =>
+                {
+                    // Bind service.name from OTEL_SERVICE_NAME or fall back to the application name.
+                    // Additional attributes (service.namespace, deployment.environment.name) may be
+                    // supplied via OTEL_RESOURCE_ATTRIBUTES at runtime.
+                    var serviceName = builder.Configuration["OTEL_SERVICE_NAME"]
+                        ?? builder.Environment.ApplicationName;
+
+                    var serviceVersion = builder.Configuration["OTEL_SERVICE_VERSION"]
+                        ?? GetAssemblyVersion();
+
+                    resource.AddService(
+                        serviceName: serviceName,
+                        serviceVersion: serviceVersion);
+
+                    resource.AddAttributes(new Dictionary<string, object>
+                    {
+                        ["deployment.environment.name"] =
+                            builder.Configuration["OTEL_RESOURCE_ATTRIBUTES_DEPLOYMENT_ENV"]
+                            ?? builder.Environment.EnvironmentName
+                    });
+                })
                 .WithMetrics(metrics =>
                 {
-                    metrics.AddAspNetCoreInstrumentation()
+                    metrics
+                        .AddAspNetCoreInstrumentation()
                         .AddHttpClientInstrumentation()
                         .AddRuntimeInstrumentation();
                 })
                 .WithTracing(tracing =>
                 {
-                    tracing.AddSource(builder.Environment.ApplicationName)
-                        .AddAspNetCoreInstrumentation(tracing =>
-                            // Exclude health check requests from tracing
-                            tracing.Filter = context =>
+                    tracing
+                        .AddSource(builder.Environment.ApplicationName)
+                        .AddAspNetCoreInstrumentation(options =>
+                        {
+                            // Exclude health check and liveness endpoints from traces
+                            // to avoid high-cardinality noise.
+                            options.Filter = context =>
                                 !context.Request.Path.StartsWithSegments(HealthEndpointPath)
-                                && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath)
-                        )
-                        // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
-                        //.AddGrpcClientInstrumentation()
+                                && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath);
+                        })
                         .AddHttpClientInstrumentation();
+
+                    // NOTE: OpenTelemetry.Instrumentation.SqlClient is not added here.
+                    // The application uses Microsoft.EntityFrameworkCore.Sqlite, which does not
+                    // go through Microsoft.Data.SqlClient. SqlClient instrumentation would have
+                    // no effect and must not be added. If the provider changes to SQL Server
+                    // in future, revisit this decision. SQL query activity is currently visible
+                    // through the existing Serilog EF Core command logging.
                 });
 
             builder.AddOpenTelemetryExporters();
@@ -84,15 +109,10 @@ namespace Microsoft.Extensions.Hosting
 
             if (useOtlpExporter)
             {
+                // Exports traces and metrics via OTLP.
+                // Log export is handled separately by Serilog.Sinks.OpenTelemetry in the API project.
                 builder.Services.AddOpenTelemetry().UseOtlpExporter();
             }
-
-            // Uncomment the following lines to enable the Azure Monitor exporter (requires the Azure.Monitor.OpenTelemetry.AspNetCore package)
-            //if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
-            //{
-            //    builder.Services.AddOpenTelemetry()
-            //       .UseAzureMonitor();
-            //}
 
             return builder;
         }
@@ -100,7 +120,7 @@ namespace Microsoft.Extensions.Hosting
         public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
         {
             builder.Services.AddHealthChecks()
-                // Add a default liveness check to ensure app is responsive
+                // Self liveness check — does not depend on SQL or any remote dependency.
                 .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
 
             return builder;
@@ -108,14 +128,15 @@ namespace Microsoft.Extensions.Hosting
 
         public static WebApplication MapDefaultEndpoints(this WebApplication app)
         {
-            // Adding health checks endpoints to applications in non-development environments has security implications.
-            // See https://aka.ms/aspire/healthchecks for details before enabling these endpoints in non-development environments.
+            // Health endpoints are exposed only in Development to avoid unauthenticated
+            // disclosure of dependency details in production.
+            // See https://aka.ms/aspire/healthchecks for guidance on production exposure.
             if (app.Environment.IsDevelopment())
             {
-                // All health checks must pass for app to be considered ready to accept traffic after starting
+                // All registered health checks must pass for readiness.
                 app.MapHealthChecks(HealthEndpointPath);
 
-                // Only health checks tagged with the "live" tag must pass for app to be considered alive
+                // Only checks tagged "live" determine liveness.
                 app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
                 {
                     Predicate = r => r.Tags.Contains("live")
@@ -123,6 +144,15 @@ namespace Microsoft.Extensions.Hosting
             }
 
             return app;
+        }
+
+        private static string GetAssemblyVersion()
+        {
+            return System.Reflection.Assembly
+                .GetEntryAssembly()
+                ?.GetName()
+                .Version
+                ?.ToString() ?? "0.0.0.0";
         }
     }
 }

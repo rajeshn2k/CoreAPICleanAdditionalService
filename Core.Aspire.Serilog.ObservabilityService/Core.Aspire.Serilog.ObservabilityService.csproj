@@ -6,17 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UserSecretsId>88dfc6cb-ff99-46c2-a4d7-c2232e99b87f</UserSecretsId>
+    <IsAspireHost>true</IsAspireHost>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
   </ItemGroup>
-
-  <!--<ItemGroup>
-    <ProjectReference Include="..\CoreAPICleanAdditionalService\Core.API.Clean.AdditionalService.csproj">
-      <IsAspireProjectResource>true</IsAspireProjectResource>
-    </ProjectReference>
-  </ItemGroup>-->
 
 </Project>

@@ -1,19 +1,12 @@
-//var builder = DistributedApplication.CreateBuilder(args);
-
-//builder.AddProject<Projects.Core_API_Clean_AdditionalService>("core-api-clean-additionalservice");
-
-//builder.Build().Run();
-
-
 var builder = DistributedApplication.CreateBuilder(args);
 
-var apiService = builder.AddDotnetProject("apiservice", "../CoreAPICleanAdditionalService/Core.API.Clean.AdditionalService.csproj")
+// Register the existing API as an Aspire project resource using the path-based API
+// (AddProject<T> is obsolete in Aspire 17; AddDotnetProject is the supported replacement).
+// Aspire will automatically inject OTEL_EXPORTER_OTLP_ENDPOINT and related
+// environment variables so the API exports to the local Aspire Dashboard.
+var apiService = builder.AddDotnetProject(
+        "core-api-clean-additionalservice",
+        "../CoreAPICleanAdditionalService/Core.API.Clean.AdditionalService.csproj")
     .WithHttpHealthCheck("/health");
-
-//builder.AddDotnetProject("webfrontend", "../AspireApp1.Web/AspireApp1.Web.csproj")
-//    .WithExternalHttpEndpoints()
-//    .WithHttpHealthCheck("/health")
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
 
 builder.Build().Run();

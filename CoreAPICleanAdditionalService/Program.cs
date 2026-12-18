@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Core.API.Clean.AdditionalService;
 using Core.Library.Clean.AdditionalService;
 using Serilog;
+using Serilog.Sinks.OpenTelemetry;
 
 public static class Program
 {
@@ -16,11 +17,44 @@ public static class Program
         // --------------------------------------------------
         // Configure Serilog
         // --------------------------------------------------
-        builder.Host.UseSerilog((context, services, configuration) => configuration
+        builder.Host.UseSerilog((context, services, configuration) =>
+        {
+            configuration
                 .ReadFrom.Configuration(context.Configuration)
                 .ReadFrom.Services(services)
-                .Enrich.FromLogContext()
-            );
+                .Enrich.FromLogContext();
+
+            // Add OTLP log export via Serilog when an OTLP endpoint is configured.
+            // This is the single intentional OTLP log path — the OpenTelemetry ILogger
+            // provider is NOT added in ServiceDefaults to prevent duplicate export.
+            var otlpEndpoint = context.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
+            if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+            {
+                // Determine protocol: default to grpc, honour OTEL_EXPORTER_OTLP_PROTOCOL.
+                var protocol = context.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"]
+                    ?.ToLowerInvariant() switch
+                {
+                    "http/protobuf" => OtlpProtocol.HttpProtobuf,
+                    _               => OtlpProtocol.Grpc
+                };
+
+                configuration.WriteTo.OpenTelemetry(options =>
+                {
+                    options.Endpoint = otlpEndpoint;
+                    options.Protocol = protocol;
+
+                    // Attach the same service.name the OTel SDK uses so logs
+                    // and traces are correlated by service identity in the backend.
+                    options.ResourceAttributes = new Dictionary<string, object>
+                    {
+                        ["service.name"] = context.Configuration["OTEL_SERVICE_NAME"]
+                            ?? context.HostingEnvironment.ApplicationName,
+                        ["deployment.environment.name"] =
+                            context.HostingEnvironment.EnvironmentName
+                    };
+                });
+            }
+        });
 
         // ------------------------------------------------------------
         // Configuration
