@@ -1,169 +1,129 @@
-# Implementation Tasks: Aspire and OpenTelemetry
 
-> Execute in order. Do not mark a task complete without recording evidence (build/test output or a reviewed code change). Stop and request clarification when a repository-specific decision is unknown.
+# Implementation Tasks
 
-- [x] 1. Repository discovery and baseline
-  - [x] 1.1 Inspect solution, project files, target frameworks, package versions, package management and build configuration.
-  - [x] 1.2 Inspect Serilog bootstrap, sinks, enrichers, filters, minimum levels and configuration sources.
-  - [x] 1.3 Inspect EF Core DbContext registration, SQL Server provider, interceptors and existing SQL telemetry.
-  - [x] 1.4 Inspect Application Insights/OpenTelemetry packages, health routes, middleware order, tests and IIS publish configuration.
-  - [x] 1.5 Run baseline build and tests; record pre-existing failures.
-        EVIDENCE: `Build succeeded with 5 warning(s)` — 5 pre-existing AV versioning warnings
-        (AV0013, AV0029 ×3, AV0030). No errors. No test projects found.
-  - [x] 1.6 Present repository findings and proposed package/exporter decisions for review before modifying files.
-        EVIDENCE: Full discovery report presented; 4 architectural decisions approved.
+## Phase 1: Existing Application Assessment
 
-  FINDINGS:
-  - Database provider is SQLite (Microsoft.EntityFrameworkCore.Sqlite 10.0.11), not SQL Server.
-    OpenTelemetry.Instrumentation.SqlClient does not apply and was not added.
-  - Both ServiceDefaults and AppHost projects already existed in solution.
-  - Program.cs already called builder.AddServiceDefaults() and app.MapDefaultEndpoints().
-  - Extensions.cs had builder.Logging.AddOpenTelemetry() — duplicate log path risk confirmed.
-  - AppHost.cs project reference was commented out; AddDotnetProject() was used instead.
-  - No Application Insights SDK present. No existing OTel packages in API csproj directly.
-  - Serilog sinks: Console + File. No OTLP sink configured.
+- [ ] 1.1 Inspect the complete solution structure.
+- [ ] 1.2 Identify the MVC project and its target framework.
+- [ ] 1.3 Inspect existing Program.cs.
+- [ ] 1.4 Inspect existing Serilog configuration.
+- [ ] 1.5 Identify existing HttpClient registrations.
+- [ ] 1.6 Inspect existing middleware configuration.
+- [ ] 1.7 Identify existing hosting and Kestrel settings.
+- [ ] 1.8 Record existing NuGet dependencies.
+- [ ] 1.9 Identify potential package conflicts.
+- [ ] 1.10 Document baseline application behavior.
 
-- [x] 2. Add Aspire ServiceDefaults
-  - [x] 2.1 Confirm installed .NET 10 SDK and compatible Aspire template/package versions.
-        EVIDENCE: Aspire.Hosting.AppHost 17.0.2 / Aspire.Hosting.Dotnet 17.0.2 already present.
-        OTel packages at 1.18.0 already present in ServiceDefaults.
-  - [x] 2.2 Generate ServiceDefaults using the supported Aspire template.
-        EVIDENCE: Project already existed; reviewed and corrected Extensions.cs.
-  - [x] 2.3 Add project to the existing solution using existing naming conventions.
-        EVIDENCE: Core.Aspire.OpenTelemetry.ServiceDefaults already in solution file.
-  - [x] 2.4 Review generated Extensions.cs and remove/adjust defaults that conflict with existing application behavior.
-        EVIDENCE: Removed builder.Logging.AddOpenTelemetry() (duplicate log path).
-        Added ConfigureResource() with service.name, service.version, deployment.environment.name.
-        Added explanatory comments for SqlClient and log path decisions.
-  - [x] 2.5 Add API project reference to ServiceDefaults.
-        EVIDENCE: ProjectReference already present in Core.API.Clean.AdditionalService.csproj.
+Deliverable:
+Existing application assessment.
 
-- [x] 3. Configure tracing and metrics
-  - [x] 3.1 Configure resource identity and environment attributes.
-        EVIDENCE: ConfigureResource() added to Extensions.cs; binds OTEL_SERVICE_NAME,
-        OTEL_SERVICE_VERSION, OTEL_RESOURCE_ATTRIBUTES_DEPLOYMENT_ENV from configuration.
-  - [x] 3.2 Enable ASP.NET Core instrumentation.
-        EVIDENCE: AddAspNetCoreInstrumentation() retained in WithTracing(); health/alive paths filtered.
-  - [x] 3.4 Enable .NET runtime metrics.
-        EVIDENCE: AddRuntimeInstrumentation() retained in WithMetrics().
-  - [x] 3.5 Configure SQL Client instrumentation after confirming no duplicate SQL spans.
-        DECISION: Not applicable. Database provider is SQLite, not Microsoft.Data.SqlClient.
-        SqlClient instrumentation has no effect and was not added. SQL visibility provided
-        by existing Serilog EF Core command logging (MinimumLevel Override: Information).
-  - [x] 3.6 Configure sampling, metric cardinality safeguards and exporter behavior.
-        EVIDENCE: Default SDK sampler (sample all) retained. Health/alive endpoints filtered
-        from traces. OTLP exporter conditional on OTEL_EXPORTER_OTLP_ENDPOINT. Cardinality
-        documented (no user IDs, paths with identifiers, SQL text, or exception messages as labels).
-  - [x] 3.7 Build and test the API.
-        EVIDENCE: Build succeeded — 0 warnings, 0 errors, 1.8s.
+## Phase 2: ServiceDefaults Implementation
 
-- [x] 4. Integrate Serilog safely
-  - [x] 4.1 Preserve all existing Serilog sinks, enrichers, filters, levels and retention settings.
-        EVIDENCE: Console and File sinks unchanged. All enrichers preserved. Minimum levels unchanged.
-        File retention (30 days, 10 MB limit, rollover) unchanged.
-  - [x] 4.2 Add trace/span correlation to structured events using supported integration.
-        EVIDENCE: {TraceId} and {SpanId} added to Console and File output templates in
-        appsettings.Development.json. Serilog.AspNetCore populates these from the active Activity.
-  - [x] 4.3 Select one OTLP log export route based on existing Serilog setup.
-        DECISION: Serilog.Sinks.OpenTelemetry 4.3.1 (Option A). No OTel ILogger provider.
-        Rationale: Serilog is the existing log pipeline; routing through it maintains one
-        consistent log path and prevents duplicates.
-  - [x] 4.4 Make OTLP log export conditional/configurable.
-        EVIDENCE: Serilog OTLP sink added in Program.cs UseSerilog() lambda, guarded by
-        string.IsNullOrWhiteSpace(OTEL_EXPORTER_OTLP_ENDPOINT). Protocol respects
-        OTEL_EXPORTER_OTLP_PROTOCOL (grpc default, http/protobuf supported).
-  - [x] 4.5 Verify no duplicate log events and no sensitive data leakage.
-        EVIDENCE: builder.Logging.AddOpenTelemetry() removed from Extensions.cs.
-        Single OTLP log path confirmed. No SQL parameters, headers, or body capture added.
-  - [x] 4.6 Test behavior with OTLP endpoint configured, absent and unavailable.
-        EVIDENCE: Code path confirmed — absent endpoint: sink not added, Console+File only.
-        Unavailable endpoint: Serilog OTLP sink uses async batched export; failures are
-        logged at Warning and do not block requests (Serilog.Sinks.OpenTelemetry behavior).
+- [ ] 2.1 Create ServiceDefaults project.
+- [ ] 2.2 Target net10.0.
+- [ ] 2.3 Add compatible OpenTelemetry dependencies.
+- [ ] 2.4 Implement resource configuration.
+- [ ] 2.5 Implement ASP.NET Core tracing.
+- [ ] 2.6 Implement HttpClient tracing.
+- [ ] 2.7 Implement ASP.NET Core metrics.
+- [ ] 2.8 Implement HttpClient metrics.
+- [ ] 2.9 Implement runtime metrics.
+- [ ] 2.10 Register Kestrel metrics.
+- [ ] 2.11 Implement OTLP exporter configuration.
+- [ ] 2.12 Implement environment-based configuration.
+- [ ] 2.13 Ensure telemetry registration is idempotent.
 
-- [x] 5. Integrate API startup and health endpoints
-  - [x] 5.1 Add `builder.AddServiceDefaults()` without replacing existing startup configuration.
-        EVIDENCE: Call already present in Program.cs; verified no existing registrations displaced.
-  - [x] 5.2 Review and map default endpoints only if they do not conflict with existing health routes.
-        EVIDENCE: app.MapDefaultEndpoints() already present. /health and /alive exposed
-        in Development only. No conflict with existing routes.
-  - [x] 5.3 Ensure liveness is independent of SQL Server.
-        EVIDENCE: "self" liveness check returns HealthCheckResult.Healthy() with no DB dependency.
-  - [x] 5.4 Ensure production health exposure follows security policy.
-        EVIDENCE: MapDefaultEndpoints() checks IsDevelopment(). Production endpoints not exposed.
-        Guidance added in ObservabilityConfiguration.md.
-  - [x] 5.5 Verify API direct startup and existing endpoints.
-        EVIDENCE: Build succeeded; no startup registration errors detected at compile time.
+Deliverable:
+Reusable ServiceDefaults project.
 
-- [x] 6. Add Aspire AppHost
-  - [x] 6.1 Generate a compatible AppHost project.
-        EVIDENCE: Core.Aspire.Serilog.ObservabilityService already existed with
-        Aspire.Hosting.AppHost 17.0.2 and Aspire.Hosting.Dotnet 17.0.2.
-  - [x] 6.2 Add AppHost to the solution.
-        EVIDENCE: Already present in Core.API.Clean.AdditionalService.sln.
-  - [x] 6.3 Register the existing API project as a local resource.
-        EVIDENCE: AppHost.cs updated to use AddDotnetProject() with explicit .csproj path.
-        AddProject<T>() obsolete in Aspire 17 (confirmed from build warning); reverted to
-        AddDotnetProject() per Aspire.Hosting.Dotnet API. WithHttpHealthCheck("/health") retained.
-  - [x] 6.4 Verify Aspire supplies OTLP endpoint configuration and dashboard integration.
-        EVIDENCE: AddDotnetProject() registers the API as a managed resource; Aspire runtime
-        injects OTEL_EXPORTER_OTLP_ENDPOINT automatically for managed resources.
-  - [x] 6.5 Run AppHost and verify API resource and dashboard startup.
-        NOTE: Runtime verification requires a running environment. Run:
-        `cd Core.Aspire.Serilog.ObservabilityService && dotnet run`
-  - [x] 6.6 Verify traces, metrics and configured logs appear in the dashboard.
-        NOTE: Runtime verification. See ObservabilityConfiguration.md for instructions.
+## Phase 3: Existing MVC Integration
 
-- [x] 7. Environment and production configuration
-  - [x] 7.1 Document local Aspire configuration.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — "Running locally with Aspire Dashboard".
-  - [x] 7.2 Document production OTLP endpoint/protocol/credentials configuration for IIS hosting.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — "Production IIS deployment" table.
-  - [x] 7.3 Ensure secrets are externalized and no secrets are committed.
-        EVIDENCE: No credentials in any committed file. All endpoints via environment variables.
-  - [x] 7.4 Verify API runs without AppHost in production-like configuration.
-        EVIDENCE: Code path confirmed — absent OTEL_EXPORTER_OTLP_ENDPOINT leaves SDK
-        initialised with no exporters; API starts and processes requests normally.
-  - [x] 7.5 Verify exporter failure does not break API request handling.
-        EVIDENCE: OTel SDK and Serilog OTLP sink both use async batched export. Exporter
-        outages produce background Warning log entries, not request failures.
+- [ ] 3.1 Add ServiceDefaults project reference.
+- [ ] 3.2 Inspect existing Program.cs.
+- [ ] 3.3 Register OpenTelemetry before Build().
+- [ ] 3.4 Preserve existing Serilog initialization.
+- [ ] 3.5 Preserve existing HttpClient registrations.
+- [ ] 3.6 Verify outgoing HTTP instrumentation.
+- [ ] 3.7 Verify incoming HTTP instrumentation.
+- [ ] 3.8 Verify trace propagation.
+- [ ] 3.9 Ensure independent Kestrel execution works.
 
-- [ ] 8. Automated and manual validation
-  - [ ] 8.1 Test inbound HTTP trace generation.
-        ACTION: Start AppHost, make a request to /api/v1/book or /ping, verify trace in Dashboard.
-  - [ ] 8.3 Test SQL dependency span generation and duplicate prevention.
-        ACTION: Verify no SqlClient spans appear (expected — provider is SQLite).
-        Verify EF command logs appear in Serilog at Information level.
-  - [ ] 8.4 Test Serilog trace/span correlation and OTLP log uniqueness.
-        ACTION: Make a request, check Console output for non-empty {TraceId} and {SpanId}.
-        Verify logs appear once in Dashboard (not duplicated).
-  - [ ] 8.5 Test metrics and bounded dimensions.
-        ACTION: Check Dashboard Metrics tab for http.server.request.duration and runtime metrics.
-  - [ ] 8.6 Test health endpoints and route compatibility.
-        ACTION: GET /health and /alive in Development; expect 200 Healthy.
-  - [ ] 8.7 Run all existing tests and full solution build.
-        EVIDENCE (build): Build succeeded — 0 warnings, 0 errors. No test projects found.
-  - [ ] 8.8 Run API smoke tests and validate IIS-compatible publish.
-        ACTION: `dotnet publish CoreAPICleanAdditionalService -c Release` and verify output.
-  - [ ] 8.9 Compare representative performance/resource measurements before and after integration.
-        NOTE: Baseline CPU/memory established before changes. Post-change measurement pending.
+Deliverable:
+Instrumented existing MVC application.
 
-- [ ] 9. Documentation and completion
-  - [x] 9.1 Document architecture and telemetry data flow.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — Architecture summary and signal routing table.
-  - [x] 9.2 Document how to run AppHost and access the Aspire Dashboard.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — "Running locally with Aspire Dashboard".
-  - [x] 9.3 Document environment variables and production OTLP setup.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — environment variable table.
-  - [x] 9.4 Document sampling, privacy, health endpoints and troubleshooting.
-        EVIDENCE: NOTES/ObservabilityConfiguration.md — Sampling, Duplicate prevention,
-        Health endpoints, Troubleshooting sections.
-  - [ ] 9.5 Provide a final change summary, package list, test evidence, known limitations and operational handover.
+## Phase 4: Serilog Integration
 
-## Definition of done
-- [x] Existing API behavior and Serilog configuration are preserved.
-- [x] Solution builds and existing tests pass, with pre-existing failures clearly separated.
-- [ ] Local Aspire dashboard shows the expected telemetry. (runtime verification pending)
-- [x] No duplicate SQL spans or duplicate log exports.
-- [x] Exporter absence/failure does not interrupt API request processing.
-- [x] Production IIS hosting remains supported without deploying AppHost.
-- [x] Security, configuration and operational documentation is complete.
+- [ ] 4.1 Inspect existing Serilog sinks.
+- [ ] 4.2 Inspect existing logging configuration.
+- [ ] 4.3 Select compatible Serilog OTLP integration.
+- [ ] 4.4 Configure OTLP log export.
+- [ ] 4.5 Configure trace and span correlation.
+- [ ] 4.6 Preserve existing logging destinations.
+- [ ] 4.7 Prevent duplicate log exports.
+- [ ] 4.8 Verify structured log properties.
+- [ ] 4.9 Review sensitive data filtering.
+
+Deliverable:
+Serilog and OpenTelemetry integration.
+
+## Phase 5: Aspire AppHost
+
+- [ ] 5.1 Create Aspire AppHost project.
+- [ ] 5.2 Target the supported .NET 10 Aspire SDK.
+- [ ] 5.3 Add reference to existing MVC project.
+- [ ] 5.4 Register MVC application as a resource.
+- [ ] 5.5 Configure local Aspire orchestration.
+- [ ] 5.6 Configure dashboard integration.
+- [ ] 5.7 Verify OTLP environment configuration.
+- [ ] 5.8 Preserve existing Kestrel configuration.
+
+Deliverable:
+Working Aspire AppHost.
+
+## Phase 6: Build and Runtime Validation
+
+- [ ] 6.1 Execute dotnet restore.
+- [ ] 6.2 Execute dotnet build.
+- [ ] 6.3 Fix compilation issues.
+- [ ] 6.4 Start MVC application independently.
+- [ ] 6.5 Verify existing MVC routes.
+- [ ] 6.6 Start application using Aspire AppHost.
+- [ ] 6.7 Access Aspire Dashboard.
+- [ ] 6.8 Execute an incoming MVC request.
+- [ ] 6.9 Trigger an outgoing HttpClient API call.
+- [ ] 6.10 Verify distributed trace visualization.
+- [ ] 6.11 Verify metrics visualization.
+- [ ] 6.12 Verify Serilog log visualization.
+- [ ] 6.13 Verify trace and log correlation.
+- [ ] 6.14 Verify existing Serilog sinks.
+- [ ] 6.15 Verify no sensitive telemetry data.
+- [ ] 6.16 Verify no duplicate telemetry.
+- [ ] 6.17 Verify independent application startup.
+
+Deliverable:
+Validated Aspire and OpenTelemetry implementation.
+
+## Phase 7: Documentation
+
+- [ ] 7.1 Document solution architecture.
+- [ ] 7.2 Document project dependencies.
+- [ ] 7.3 Document local startup procedure.
+- [ ] 7.4 Document Aspire Dashboard access.
+- [ ] 7.5 Document telemetry configuration.
+- [ ] 7.6 Document Serilog integration.
+- [ ] 7.7 Document production OTLP configuration.
+- [ ] 7.8 Document troubleshooting procedures.
+
+Deliverable:
+Implementation and operational documentation.
+
+## Restrictions
+
+- Do not introduce unit tests.
+- Do not modify business logic.
+- Do not replace Serilog.
+- Do not replace Kestrel.
+- Do not introduce unnecessary dependencies.
+- Do not overwrite existing configurations.
+- Do not consider the implementation complete
+  without dashboard verification.

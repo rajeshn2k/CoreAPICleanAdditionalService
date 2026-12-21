@@ -1,29 +1,70 @@
-# Repository Structure Steering
 
-## Existing repository is authoritative
-Before implementation, inspect the solution and identify:
-- Solution and API project paths.
-- API entry point and hosting pattern.
-- Serilog bootstrap/configuration and all current sinks.
-- `appsettings*.json` conventions and environment variable overrides.
-- EF Core DbContext registration and SQL Server provider.
-- Existing health checks, middleware ordering, authentication, and dependency injection.
-- Existing tests and CI/build commands.
+# Project Structure and Coding Standards
 
-Do not rename or move existing projects.
+## Existing Application
 
-## Expected additions
-Use repository naming conventions. The expected conceptual additions are:
-- A ServiceDefaults class library project for shared Aspire/OpenTelemetry defaults.
-- An Aspire AppHost project for local orchestration.
-- A project reference from the existing API to ServiceDefaults.
-- A Kiro spec folder containing requirements, design, and tasks.
+The existing MVC project must remain the
+primary application.
 
-## Boundaries
-- ServiceDefaults contains only cross-cutting service defaults such as telemetry, health checks, and service discovery. Do not put domain models, repositories, business services, or application contracts there.
-- AppHost contains orchestration declarations, not API business logic or production secrets.
-- The API remains the owner of application behavior and Serilog configuration.
-- Tests should be placed in the existing test projects or in a new test project only if no suitable test project exists.
+Preserve its current folder structure.
 
-## Naming
-Derive project names, namespaces, root namespaces, and solution file names from the repository. Do not use placeholder names in committed source code.
+Do not move existing controllers, views,
+models or services without a documented need.
+
+## New Projects
+
+Create:
+
+1. YourExisting.ServiceDefaults
+2. YourExisting.AppHost
+
+Use the existing solution naming convention.
+
+## ServiceDefaults Structure
+
+YourExisting.ServiceDefaults/
+    Extensions.cs
+    YourExisting.ServiceDefaults.csproj
+
+Extensions.cs must contain reusable
+OpenTelemetry configuration.
+
+Separate tracing, metrics and exporter
+configuration into clearly identifiable
+methods where appropriate.
+
+## AppHost Structure
+
+YourExisting.AppHost/
+    Program.cs
+    YourExisting.AppHost.csproj
+    appsettings.json (only if required)
+
+Keep orchestration configuration inside
+the AppHost project.
+
+## Coding Standards
+
+- Use asynchronous programming.
+- Use dependency injection.
+- Follow SOLID principles.
+- Use strongly typed configuration where
+  appropriate.
+- Avoid duplicated configuration.
+- Use meaningful resource names.
+- Use nullable reference types.
+- Use structured logging.
+- Follow .NET 10 conventions.
+
+## Change Management
+
+Before modifying an existing file:
+
+1. Inspect its current implementation.
+2. Understand existing dependencies.
+3. Identify potential behavior changes.
+4. Make the smallest required modification.
+5. Preserve existing functionality.
+
+Do not overwrite existing configurations
+without understanding their purpose.

@@ -1,177 +1,414 @@
-# Design: Aspire and OpenTelemetry Integration
 
-## 1. Design summary
-Integrate Aspire incrementally into the existing .NET 10 API. Add an Aspire AppHost for local orchestration and dashboard discovery, plus a ServiceDefaults project for shared telemetry configuration. The API continues to own application behavior and Serilog configuration.
+# Technical Design: Aspire and OpenTelemetry Integration
 
-The production API remains independently deployable to IIS. AppHost is not deployed to IIS.
+## 1. Architecture Overview
 
-## 2. Proposed solution topology
+Enhance the existing ASP.NET Core MVC application
+using .NET Aspire and OpenTelemetry.
 
-```mermaid
-flowchart TB
-    Dev[Developer] --> Host[Aspire AppHost]
-    Host --> API[Existing .NET 10 Web API]
-    Host --> Dash[Aspire Dashboard]
-    API --> SD[ServiceDefaults]
-    API --> Serilog[Existing Serilog pipeline]
-    API --> OTel[OpenTelemetry SDK]
-    Serilog --> OTLP[OTLP endpoint]
-    OTel --> OTLP
-    OTLP --> Dash
-    OTLP --> Backend[Optional production OTLP backend]
-    API --> EF[Existing EF Core]
-    EF --> SQL[(SQL Server)]
-```
+Target framework: .NET 10.
 
-AppHost configures the local API resource and Aspire supplies local OTLP endpoint configuration. ServiceDefaults configures telemetry inside the API process. The dashboard is a local visualization tool, not the instrumentation library.
+Introduce:
 
-## 3. Project responsibilities
+1. Application.ServiceDefaults
+2. Application.AppHost
 
-### Existing API
-- Retain controllers, middleware, DI registrations, EF Core and Serilog.
-- Reference ServiceDefaults.
-- Call `builder.AddServiceDefaults()` before `builder.Build()`.
-- Map default endpoints only after checking existing health route behavior and environment policy.
-- Keep telemetry-specific application configuration environment-driven.
+Retain the existing MVC project.
 
-### ServiceDefaults
-- Provide shared OpenTelemetry resource identity.
-- Configure ASP.NET Core and .NET runtime instrumentation.
-- Configure SQL Client instrumentation once, subject to package/API compatibility and review of existing EF Core interceptors.
-- Configure OTLP exporters using supported Aspire defaults and environment variables.
-- Provide health checks and service discovery only where appropriate.
-- Do not contain business code.
+The MVC application remains independently
+executable without Aspire orchestration.
 
-### AppHost
-- Reference the existing API project.
-- Add the API as a local project resource.
-- Allow Aspire to provide OTLP endpoint and dashboard wiring.
-- Do not duplicate telemetry SDK setup in AppHost.
-- Do not include production credentials.
+## 2. Project Responsibilities
 
-## 4. Startup integration
+### 2.1 Existing MVC Application
 
-Expected conceptual API startup (adapt to existing Program.cs; do not blindly replace it):
+Responsibilities:
 
-```csharp
+- Handle incoming browser requests.
+- Execute MVC controllers and services.
+- Make external API calls through HttpClient.
+- Continue existing Serilog logging.
+- Generate OpenTelemetry traces and metrics.
+- Export telemetry through OTLP.
+
+### 2.2 ServiceDefaults
+
+Responsibilities:
+
+- Configure OpenTelemetry SDK.
+- Register ASP.NET Core instrumentation.
+- Register HttpClient instrumentation.
+- Register runtime instrumentation.
+- Register Kestrel metrics.
+- Configure OTLP exporters.
+- Configure resource metadata.
+
+Expose:
+
+ConfigureOpenTelemetry()
+
+This method must configure telemetry only.
+
+Do not introduce unnecessary health checks,
+service discovery or HttpClient resilience
+changes as a side effect.
+
+### 2.3 AppHost
+
+Responsibilities:
+
+- Register the existing MVC project.
+- Start the application.
+- Provide Aspire Dashboard integration.
+- Configure local development orchestration.
+
+Use the current supported Aspire project
+template and SDK.
+
+## 3. NuGet Dependencies
+
+Inspect existing dependencies before adding packages.
+
+ServiceDefaults should use compatible
+stable versions of:
+
+- OpenTelemetry.Extensions.Hosting
+- OpenTelemetry.Exporter.OpenTelemetryProtocol
+- OpenTelemetry.Instrumentation.AspNetCore
+- OpenTelemetry.Instrumentation.Http
+- OpenTelemetry.Instrumentation.Runtime
+
+Use the Aspire SDK and hosting packages
+appropriate for .NET 10.
+
+Use Serilog.Sinks.OpenTelemetry for
+Serilog-to-OTLP integration if the
+existing Serilog configuration permits it.
+
+Use a compatible Serilog span enrichment
+approach for trace correlation.
+
+Do not introduce duplicate OpenTelemetry
+SDK registrations or exporters.
+
+Do not hardcode package versions without
+checking compatibility.
+
+## 4. OpenTelemetry Configuration
+
+Implement the configuration in:
+
+Application.ServiceDefaults/Extensions.cs
+
+Create a reusable extension method:
+
+public static TBuilder ConfigureOpenTelemetry<TBuilder>(
+    this TBuilder builder)
+    where TBuilder : IHostApplicationBuilder
+
+Configure the following:
+
+### 4.1 Resource Configuration
+
+Set service resource information:
+
+- Service name
+- Service version
+- Deployment environment
+
+Use standard OpenTelemetry resource attributes.
+
+Use OTEL_SERVICE_NAME when provided.
+
+Do not use sensitive information in resource
+attributes.
+
+### 4.2 Tracing
+
+Register:
+
+- ASP.NET Core instrumentation
+- HttpClient instrumentation
+
+Ensure trace propagation works through
+outgoing HTTP requests.
+
+Register the appropriate ActivitySource
+when custom application activities are added.
+
+Use configurable sampling.
+
+Development may use AlwaysOn sampling
+for troubleshooting.
+
+Production must use a configurable
+sampling strategy.
+
+Avoid capturing sensitive HTTP headers.
+
+Exclude noisy diagnostic endpoints
+from tracing where appropriate.
+
+### 4.3 Metrics
+
+Register:
+
+- ASP.NET Core instrumentation
+- HttpClient instrumentation
+- Runtime instrumentation
+
+Register relevant meters where required:
+
+- Microsoft.AspNetCore.Hosting
+- Microsoft.AspNetCore.Server.Kestrel
+- System.Net.Http
+
+Do not register the same instrumentation
+or meter multiple times.
+
+Use appropriate metric aggregation and
+avoid high-cardinality dimensions.
+
+### 4.4 Exporters
+
+Configure the OTLP exporter.
+
+Read endpoint and protocol from environment
+variables and standard OpenTelemetry configuration.
+
+Do not hardcode localhost endpoints.
+
+The application must be able to run
+without Aspire when an OTLP endpoint
+is not configured.
+
+Do not require an OTLP connection for
+normal MVC application startup.
+
+## 5. Program.cs Integration
+
+Inspect the existing Program.cs first.
+
+Integrate telemetry registration after
+WebApplication.CreateBuilder and before
+builder.Build().
+
+Example:
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Preserve existing Serilog bootstrap and configuration.
-// Preserve existing service registrations.
+builder.ConfigureOpenTelemetry();
 
-builder.AddServiceDefaults();
-
-// Existing registrations continue here.
+// Preserve existing MVC, DI, Serilog,
+// HttpClient and other registrations.
 
 var app = builder.Build();
 
-// Preserve existing middleware order.
-// Preserve existing endpoint mappings.
-
-// Map only if not already provided by the application.
-app.MapDefaultEndpoints();
+// Preserve existing middleware pipeline.
 
 app.Run();
-```
 
-The implementation must inspect the generated ServiceDefaults template because template APIs and defaults can evolve. Avoid copying obsolete Aspire examples.
+Do not remove or reorder existing middleware
+without a technical justification.
 
-## 5. Telemetry pipeline
+Do not replace existing Serilog setup.
 
-### Traces
-- ASP.NET Core instrumentation: inbound HTTP server activities.
-- HttpClient instrumentation: outbound HTTP client activities.
-- SQL Client instrumentation: SQL dependency activities, one authoritative path.
-- W3C trace context propagation.
-- Resource attributes: `service.name`, `service.namespace` when known, `service.version` where available, and `deployment.environment.name`.
-- Sampling: configurable; use a conservative production default and document tail-based sampling as a collector/backend concern rather than implementing it inside the API.
+## 6. HttpClient Instrumentation
 
-### Metrics
-- ASP.NET Core request metrics.
-- .NET runtime metrics.
-- Add custom business metrics only through a separate reviewed requirement.
-- Keep labels low-cardinality. Never label by user ID, order ID, request path containing identifiers, SQL statement, exception text, or arbitrary query values.
+Inspect existing HttpClient registration.
 
-### Logs and Serilog
-- Keep the existing Serilog host integration and sinks.
-- Ensure trace/span correlation is available in structured log events.
-- Choose exactly one OTLP log route:
-  A. Serilog OTLP sink, conditionally enabled; or
-  B. OpenTelemetry logging provider, only if Serilog is not independently exporting the same events.
-- Inspect current Serilog packages and configuration before selecting the implementation.
-- Do not call `ClearProviders()` or replace Serilog without a demonstrated need.
-- Use bounded buffering and non-blocking export behavior supported by the selected sink/provider.
-- Verify that the Aspire Dashboard receives logs in the chosen configuration.
+Support instrumentation for:
 
-## 6. SQL Server instrumentation and duplicate prevention
-Use one primary source for SQL dependency spans, preferably `OpenTelemetry.Instrumentation.SqlClient` for `Microsoft.Data.SqlClient` operations where compatible with the application's provider/version.
+- IHttpClientFactory
+- Typed HttpClient
+- Named HttpClient
+- Standard injected HttpClient usage
 
-Review:
-- Existing EF Core interceptors.
-- Any custom diagnostic listeners.
-- Any existing Application Insights SQL dependency instrumentation.
-- Existing SQL logging.
+Capture:
 
-Do not enable multiple instrumentations that create duplicate spans for one SQL operation. If EF interceptors are retained for custom measurements, distinguish those measurements from dependency spans and avoid duplicate recording. Disable statement/parameter capture by default.
+- HTTP method
+- Request duration
+- HTTP response status
+- Trace context
+- Client activity
 
-## 7. Configuration
+Do not introduce a new HttpClient
+registration if one already exists.
 
-Use environment variables and configuration binding; do not hard-code endpoints.
+Do not create new HttpClient instances
+for instrumentation purposes.
 
-Relevant standard OpenTelemetry environment variables may include:
-- `OTEL_SERVICE_NAME`
-- `OTEL_RESOURCE_ATTRIBUTES`
-- `OTEL_EXPORTER_OTLP_ENDPOINT`
-- `OTEL_EXPORTER_OTLP_PROTOCOL`
-- Signal-specific OTLP endpoint variables if required by the selected exporter.
+Preserve existing timeout and retry policies.
 
-Aspire AppHost should inject local endpoint configuration. Production IIS configuration should independently supply the production collector/backend endpoint and credentials through the approved secret/configuration mechanism.
+## 7. Serilog and OpenTelemetry Integration
 
-Do not assume the same OTLP protocol or endpoint path for every backend; verify the chosen exporter and destination requirements.
+Serilog remains the primary logging framework.
 
-## 8. Health checks
-- Inspect current health routes before mapping Aspire defaults.
-- Keep liveness separate from dependency readiness.
-- Do not make liveness depend on SQL Server.
-- Do not expose detailed health output, connection strings, or exception details to unauthenticated public callers.
-- Follow the generated ServiceDefaults template's development endpoint policy; explicitly configure production access.
+Inspect:
 
-## 9. Security and privacy
-- No credentials, tokens, cookies, authorization headers, request bodies, response bodies, or SQL parameter values in telemetry.
-- Avoid full SQL text capture.
-- Sanitize exception and URL attributes where they may contain sensitive data.
-- Use TLS and authentication for remote OTLP endpoints as required by the selected backend.
-- Do not commit secrets in AppHost, appsettings, launch profiles, or repository files.
+- UseSerilog configuration
+- Existing console sinks
+- Existing file sinks
+- Existing enrichers
+- Logging levels
+- appsettings.json Serilog configuration
 
-## 10. Failure behavior and performance
-- Telemetry export must be asynchronous/batched as supported by the selected libraries.
-- Exporter unavailability must not fail API requests or block application startup by default.
-- Configure bounded queues/batches and shutdown flush timeout according to package capabilities.
-- Use sampling and avoid expensive custom enrichers.
-- Validate overhead with a representative load test; record baseline and post-change CPU, memory, request latency, and export behavior.
+Implement OTLP export without changing
+existing logging destinations.
 
-## 11. Testing strategy
-- Unit/integration test service registration where practical.
-- Verify a test HTTP request produces a server trace.
-- Verify SQL dependency telemetry with a test database or controlled integration test.
-- Verify trace/span IDs appear in Serilog events.
-- Verify OTLP logs are not duplicated.
-- Verify metrics are emitted with bounded dimensions.
-- Verify API starts with exporter disabled and with exporter unavailable.
-- Verify existing health routes do not conflict.
-- Run existing test suite and API smoke tests.
-- Validate direct API execution and IIS-compatible publish output.
-- Validate local AppHost dashboard visibility.
+Preferred integration:
 
-## 12. Decisions requiring repository inspection
-Before implementation, Kiro must report:
-1. Existing Serilog packages, sinks, enrichers, and bootstrap order.
-2. Existing Application Insights or other telemetry SDKs, if any.
-3. Existing EF Core interceptors and SQL instrumentation.
-4. Existing health endpoints and middleware order.
-5. Current project names and solution organization.
-6. Aspire SDK/template version available with installed .NET 10 SDK.
-7. Chosen log OTLP export strategy and rationale.
-8. Chosen SQL instrumentation and duplicate prevention plan.
+Serilog -> OpenTelemetry Sink -> OTLP -> Aspire Dashboard
 
-If any decision cannot be established from the repository, ask the developer rather than guessing.
+Configure the OTLP sink using environment
+configuration.
+
+Ensure:
+
+- Existing sinks continue operating.
+- Structured properties are preserved.
+- TraceId and SpanId are included where available.
+- Logs are exported once.
+- Sensitive information is excluded.
+
+Avoid simultaneously exporting the same
+Serilog events through both the Serilog
+OTLP sink and an OpenTelemetry ILogger
+provider.
+
+Do not add another logging framework.
+
+## 8. AppHost Configuration
+
+Create the Aspire AppHost project.
+
+Reference the existing MVC project.
+
+Register the MVC application using
+the supported AddProject API.
+
+Assign a meaningful resource name.
+
+Allow the Aspire hosting integration to
+provide OTLP configuration to the application.
+
+Do not change the application's Kestrel
+hosting model.
+
+Do not hardcode dynamic dashboard or
+resource URLs.
+
+Use the Aspire Dashboard for local
+development observability.
+
+## 9. Configuration Management
+
+Support standard OpenTelemetry environment
+variables.
+
+Required configuration:
+
+OTEL_SERVICE_NAME
+OTEL_RESOURCE_ATTRIBUTES
+OTEL_EXPORTER_OTLP_ENDPOINT
+OTEL_EXPORTER_OTLP_PROTOCOL
+
+Optional:
+
+OTEL_EXPORTER_OTLP_HEADERS
+
+Use environment-specific configuration.
+
+Do not store production credentials
+in appsettings.json.
+
+Keep local development configuration
+separate from production configuration.
+
+## 10. Security
+
+Never export:
+
+- Authorization headers
+- Access tokens
+- Cookies
+- Passwords
+- Request bodies containing personal data
+- Sensitive query-string parameters
+
+Review existing Serilog destructuring
+and enrichment behavior.
+
+Apply data minimization to all telemetry.
+
+## 11. Performance
+
+Use the OpenTelemetry batch processors
+and standard asynchronous exporters.
+
+Avoid expensive custom instrumentation.
+
+Do not introduce synchronous network
+calls during HTTP request processing.
+
+Configure sampling appropriately.
+
+Monitor telemetry overhead during
+representative workloads.
+
+## 12. Hosting and Deployment
+
+The MVC application must continue to
+run independently using Kestrel.
+
+Aspire AppHost is intended for local
+development orchestration initially.
+
+The application must also support an
+external OTLP collector or compatible
+backend in deployed environments.
+
+Do not treat the Aspire Dashboard as
+a production monitoring platform.
+
+Do not introduce production-specific
+infrastructure in this enhancement.
+
+## 13. Validation Strategy
+
+No unit tests are required or permitted
+as part of this enhancement.
+
+Perform the following manual validation:
+
+1. Restore all NuGet dependencies.
+2. Build the entire solution.
+3. Run the MVC application independently.
+4. Run the MVC application through AppHost.
+5. Open the Aspire Dashboard.
+6. Execute an MVC browser request.
+7. Trigger an outgoing HttpClient API request.
+8. Verify incoming and outgoing spans.
+9. Verify trace correlation.
+10. Verify application metrics.
+11. Verify runtime and Kestrel metrics.
+12. Verify Serilog events appear in the dashboard.
+13. Verify existing Serilog sinks continue working.
+14. Verify telemetry does not contain sensitive data.
+
+## 14. Definition of Done
+
+The enhancement is complete when:
+
+- Existing MVC application builds.
+- Existing MVC functionality is preserved.
+- Aspire AppHost starts successfully.
+- Dashboard is accessible.
+- Traces are visible.
+- Metrics are visible.
+- Serilog events are visible through OTLP.
+- Trace correlation is working.
+- No duplicate log exports occur.
+- No unit-testing framework is introduced.
+- No sensitive data is exported.
+- Independent Kestrel hosting continues working.

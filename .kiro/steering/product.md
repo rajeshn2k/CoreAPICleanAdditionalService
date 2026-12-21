@@ -1,24 +1,70 @@
-# Product Steering: Existing API Observability
 
-## Product context
-This repository contains an existing ASP.NET Core Web API targeting .NET 10. The API already uses Serilog for structured application logging, Entity Framework Core, and SQL Server.
+# Product Context
 
-The goal is to add .NET Aspire and OpenTelemetry incrementally to improve local developer visibility and provide a standards-based telemetry pipeline suitable for production exporters.
+## Application Overview
 
-## Outcomes
-- Distributed traces for inbound ASP.NET Core requests and outbound HTTP calls.
-- Runtime, ASP.NET Core, and HTTP client metrics.
-- Structured logs correlated with trace and span identifiers.
-- SQL dependency visibility without duplicate database spans.
-- Local telemetry visualization through the Aspire Dashboard.
-- A configurable production OTLP export path without requiring Aspire AppHost in production.
+This is an existing ASP.NET Core MVC web application
+targeting .NET 10.
 
-## Non-goals
-- Rewriting business logic, controllers, endpoints, DTOs, or persistence behavior.
-- Replacing Serilog with another application logging framework.
-- Requiring production workloads to run under Aspire AppHost.
-- Introducing a new database, message broker, cache, or microservice decomposition.
-- Sending secrets, credentials, connection strings, request bodies, or personal data as telemetry attributes.
+The application provides web-based functionality using
+the ASP.NET Core MVC architecture.
 
-## Compatibility and preservation
-The existing API must continue to build, start, and behave as before when telemetry export is disabled or no OTLP endpoint is configured. Existing Serilog sinks, filters, enrichers, retention policies, and log levels must be preserved unless a specific change is approved.
+## Existing Technology Stack
+
+- .NET 10
+- ASP.NET Core MVC
+- Kestrel web server
+- HttpClient for external API communication
+- Serilog for application logging
+- C#
+- Dependency Injection
+- Configuration through appsettings.json
+  and environment variables
+
+## Current Application Characteristics
+
+1. This is an existing application.
+2. The application is already operational.
+3. The application uses Kestrel for hosting.
+4. HttpClient is used to communicate with APIs.
+5. Serilog is already implemented.
+6. No unit-testing framework is implemented.
+7. No unit tests should be introduced as part
+   of this enhancement.
+
+## Enhancement Objective
+
+Introduce .NET Aspire and OpenTelemetry into
+the existing application.
+
+The objective is to implement centralized
+observability covering:
+
+- Distributed tracing
+- Application metrics
+- HTTP request telemetry
+- Outgoing HttpClient telemetry
+- .NET runtime metrics
+- Kestrel metrics
+- Structured log correlation
+
+Aspire Dashboard must be used to visualize
+telemetry during local development.
+
+## Scope Restrictions
+
+Do not rewrite the existing application.
+
+Do not replace ASP.NET Core MVC with another
+application architecture.
+
+Do not replace Kestrel.
+
+Do not replace Serilog.
+
+Do not modify existing MVC business functionality.
+
+Do not introduce unnecessary architectural
+dependencies.
+
+Do not introduce a unit-testing framework.
