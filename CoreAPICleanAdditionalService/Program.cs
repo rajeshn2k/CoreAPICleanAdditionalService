@@ -2,7 +2,7 @@ using Asp.Versioning;
 using Core.API.Clean.AdditionalService;
 using Core.Library.Clean.AdditionalService;
 using Serilog;
-using Serilog.Sinks.OpenTelemetry;
+using SerilogOtlpProtocol = Serilog.Sinks.OpenTelemetry.OtlpProtocol;
 
 public static class Program
 {
@@ -31,12 +31,12 @@ public static class Program
             if (!string.IsNullOrWhiteSpace(otlpEndpoint))
             {
                 // Determine protocol: default to grpc, honour OTEL_EXPORTER_OTLP_PROTOCOL.
-                var protocol = context.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"]
-                    ?.ToLowerInvariant() switch
-                {
-                    "http/protobuf" => OtlpProtocol.HttpProtobuf,
-                    _               => OtlpProtocol.Grpc
-                };
+                    var protocol = context.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"]
+                        ?.ToLowerInvariant() switch
+                    {
+                        "http/protobuf" => SerilogOtlpProtocol.HttpProtobuf,
+                        _               => SerilogOtlpProtocol.Grpc
+                    };
 
                 configuration.WriteTo.OpenTelemetry(options =>
                 {
@@ -146,9 +146,9 @@ public static class Program
             options.ShouldInclude = description => description.GroupName == "v2";
         });
 
-        // ------------------------------------------------------------
+        // ============================================================
         // Build
-        // ------------------------------------------------------------
+        // ============================================================
 
         var app = builder.Build();
 
@@ -164,7 +164,10 @@ public static class Program
 
         app.UseCorrelationId();
 
+        // ------------------------------------------------------------
         // Serilog request logging
+        // ------------------------------------------------------------
+
         app.UseCustomSerilogRequestLogging();
 
         // ------------------------------------------------------------

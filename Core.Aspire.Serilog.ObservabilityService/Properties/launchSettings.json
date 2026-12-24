@@ -16,3 +16,110 @@
     }
   }
 }
+
+/*
+The variable in that file is actually ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL, not OTEL_EXPORTER_OTLP_ENDPOINT. The AppHost turns one into the other and passes it to your Web API as an environment variable, so appsettings.json doesn't need it.
+
+Architecture
+AppHost (reads launchSettings.json)
+ │
+ ├── starts ──► Aspire Dashboard
+ │                UI:            http://...:15223
+ │                OTLP receiver: http://localhost:19068
+ │                        ▲
+ │                        │ traces, metrics, logs
+ │                        │
+ └── starts ──► Web API process
+                  env: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:19068
+Workflow
+You run the AppHost, which reads its launchSettings.json and starts the dashboard.
+For each project added with builder.AddProject<...>(...), the AppHost launches the process with environment variables such as:
+Variable	Purpose
+OTEL_EXPORTER_OTLP_ENDPOINT	Where to send telemetry
+OTEL_EXPORTER_OTLP_PROTOCOL	Usually grpc
+OTEL_EXPORTER_OTLP_HEADERS	API key for the dashboard, when secured
+OTEL_SERVICE_NAME	The resource name given in the AppHost
+OTEL_RESOURCE_ATTRIBUTES	Identifies the service instance
+ASP.NET Core loads environment variables into IConfiguration, so this line in Extensions.cs finds the endpoint:
+csharp
+builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]
+Because it has a value, UseOtlpExporter() is registered.
+Instrumentation collects data while requests run, and the exporter sends it in batches in the background.
+The dashboard receives and displays it. By default it keeps the data in memory, so it's lost on restart.
+
+Logs follow a separate path through Serilog's OpenTelemetry sink, which normally picks up the same OTEL_* variables unless your configuration overrides or disables that.
+
+Running the Web API without the AppHost
+
+The variable isn't injected, so this file registers no exporter. To keep exporting, run a collector or the standalone dashboard:
+
+bash
+docker run --rm -p 18888:18888 -p 4317:18889 mcr.microsoft.com/dotnet/aspire-dashboard
+
+Then add this to the Web API's launchSettings.json, under environmentVariables:
+
+json
+"OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317"
+
+Open http://localhost:18888 and use the login token printed in the container output.
+
+To see the injected values yourself, run the AppHost and open your API's details in the dashboard's Resources page.
+
+
+
+
+Question : so when I start I must start apphost first and then web api?
+
+No, just start the AppHost. It starts the dashboard and your Web API for you, with the telemetry variables already set.
+
+In Visual Studio, set the AppHost as the startup project and press F5. From the command line:
+
+bash
+dotnet run --project <path-to-your-AppHost.csproj>
+
+This works as long as the AppHost's startup code includes your API:
+
+csharp
+var builder = DistributedApplication.CreateBuilder(args);
+
+builder.AddProject<Projects.Your_WebApi>("api");   // your project's name
+
+builder.Build().Run();
+
+Don't start the Web API separately as well. That second copy won't get the injected variables, so it won't export to the dashboard (unless you've set the endpoint yourself), and it may clash with the first copy over the port.
+
+Run the Web API on its own only when you don't need Aspire. It will still work as an API, assuming it doesn't depend on other settings the AppHost supplies.
+
+
+
+
+Question : if I want to run both apphost and web api independently, how would I do that?
+
+Run them as two separate processes and point the API at the AppHost's dashboard yourself.
+
+1. AppHost: remove or comment out the AddProject line for your API, so it doesn't start a second copy. In the AppHost's launchSettings.json, add this to environmentVariables:
+
+json
+"ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true"
+
+Without it, the dashboard can reject your API's telemetry because it lacks the API key. This setting also removes the dashboard login, so use it only for local development.
+
+2. Web API: in its launchSettings.json, add these to environmentVariables, matching the port in your AppHost file:
+
+json
+"OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:19068",
+"OTEL_SERVICE_NAME": "my-webapi"
+
+3. Start both in two terminals:
+
+bash
+dotnet run --project <path-to-AppHost.csproj>
+dotnet run --project <path-to-WebApi.csproj>
+
+In Visual Studio, use Configure Startup Projects → Multiple startup projects and set both to Start.
+
+Your API's traces, metrics and logs should then appear in the dashboard. It won't be listed under Resources as an AppHost-managed app, so you won't get start/stop controls or console output for it there.
+
+If your AppHost manages nothing else (no databases, caches or other services), you don't really need it in this setup. The standalone dashboard container from my earlier reply does the same job with less configuration.
+
+*/
